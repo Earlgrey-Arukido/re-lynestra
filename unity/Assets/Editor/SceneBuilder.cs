@@ -20,7 +20,7 @@ namespace ReLynestra.EditorTools
             var sun = new GameObject("Directional Light");
             var light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.1f;
+            light.intensity = 0.25f;
             sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
             // XR Origin（XRI Starter Assets）

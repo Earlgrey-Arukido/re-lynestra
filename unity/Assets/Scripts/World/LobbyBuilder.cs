@@ -210,7 +210,7 @@ namespace ReLynestra.World
                     new Vector3(0.35f, 0.35f, 7.5f), darkWood)
                     .transform.localRotation = Quaternion.Euler(-43f, 0, 0);
             FloatText(root.transform, "DAILY REWARDS",
-                new Vector3(0, 7.6f, CZ + D / 2f - 1.2f), warmWhite, 0.10f);
+                new Vector3(-4.6f, 2.6f, CZ + 5.2f), cyan, 0.10f);
 
             // DAILY QUESTS掲示板（階段左）
             var board = new GameObject("DailyQuestsBoard");
@@ -225,7 +225,7 @@ namespace ReLynestra.World
                 Box(board.transform, "BoardLeg", new Vector3(side * 1.6f, 0.5f, 0),
                     new Vector3(0.22f, 1f, 0.22f), darkWood);
             FloatText(board.transform, "DAILY QUESTS", new Vector3(0, 3.7f, -0.16f),
-                new Color(1f, 0.85f, 0.35f), 0.085f);
+                new Color(0.35f, 0.65f, 1f), 0.085f);
 
             // 赤い宝箱（階段左下）
             var chest = new GameObject("RedChest");
@@ -269,7 +269,7 @@ namespace ReLynestra.World
             var canopy = Box(stall.transform, "Canopy", new Vector3(0, 3.95f, 0),
                 new Vector3(4.9f, 0.14f, 2.5f), red);
             canopy.transform.localRotation = Quaternion.Euler(10f, 0, 0);
-            FloatText(stall.transform, "Vendor", new Vector3(0, 3.1f, -1f), warmWhite, 0.08f);
+            FloatText(stall.transform, "SHOP", new Vector3(0, 4.7f, -0.6f), new Color(1f, 0.85f, 0.25f), 0.09f);
 
             // LIMITED OFFERS（北壁沿い、階段右）
             FloatText(root.transform, "LIMITED OFFERS",
@@ -304,7 +304,228 @@ namespace ReLynestra.World
             RenderSettings.ambientLight = new Color(0.42f, 0.32f, 0.22f);
             RenderSettings.fog = false;
 
+
+            // 中央の赤絨毯（スポーンから階段へ）
+            var carpet = Flat(new Color(0.55f, 0.10f, 0.13f));
+            Box(root.transform, "Carpet", new Vector3(0, 0.03f, CZ - 1f),
+                new Vector3(4.4f, 0.05f, 17f), carpet);
+            Box(root.transform, "CarpetTrimL", new Vector3(-2.3f, 0.04f, CZ - 1f),
+                new Vector3(0.18f, 0.06f, 17f), gold);
+            Box(root.transform, "CarpetTrimR", new Vector3(2.3f, 0.04f, CZ - 1f),
+                new Vector3(0.18f, 0.06f, 17f), gold);
+
+            // 上部の暖色窓（北・東西）
+            var windowGlow = Flat(new Color(1f, 0.80f, 0.48f));
+            windowGlow.EnableKeyword("_EMISSION");
+            windowGlow.SetColor("_EmissionColor", new Color(1f, 0.62f, 0.28f) * 1.3f);
+            foreach (float px in new[] { -11f, -5.5f, 5.5f, 11f })
+            {
+                Box(root.transform, "WindowFrameN", new Vector3(px, 8.6f, CZ + D / 2f - 0.32f),
+                    new Vector3(2.2f, 3.2f, 0.14f), darkWood);
+                Box(root.transform, "WindowGlowN", new Vector3(px, 8.6f, CZ + D / 2f - 0.40f),
+                    new Vector3(1.9f, 2.9f, 0.08f), windowGlow);
+                Box(root.transform, "WindowBarN", new Vector3(px, 8.6f, CZ + D / 2f - 0.46f),
+                    new Vector3(0.12f, 2.9f, 0.05f), darkWood);
+            }
+            foreach (int side in new[] { -1, 1 })
+            foreach (float pz in new[] { CZ - 6f, CZ, CZ + 6f })
+            {
+                Box(root.transform, "WindowFrameS", new Vector3(side * (W / 2f - 0.32f), 8.6f, pz),
+                    new Vector3(0.14f, 3.2f, 2.2f), darkWood);
+                Box(root.transform, "WindowGlowS", new Vector3(side * (W / 2f - 0.40f), 8.6f, pz),
+                    new Vector3(0.08f, 2.9f, 1.9f), windowGlow);
+            }
+
+            // 赤い垂れ幕（北壁）
+            foreach (float px in new[] { -8.5f, 8.5f })
+            {
+                Box(root.transform, "BannerRod", new Vector3(px, 7.4f, CZ + D / 2f - 0.55f),
+                    new Vector3(2.2f, 0.1f, 0.1f), gold);
+                Box(root.transform, "Banner", new Vector3(px, 5.9f, CZ + D / 2f - 0.55f),
+                    new Vector3(1.7f, 2.9f, 0.07f), red);
+                Box(root.transform, "BannerTrim", new Vector3(px, 4.55f, CZ + D / 2f - 0.55f),
+                    new Vector3(1.7f, 0.22f, 0.08f), gold);
+            }
+
+            // シャンデリア
+            foreach (float pz in new[] { CZ - 5f, CZ + 3f })
+            {
+                var ch = new GameObject("Chandelier");
+                ch.transform.SetParent(root.transform);
+                ch.transform.localPosition = new Vector3(0, 8.2f, pz);
+                Box(ch.transform, "Chain", new Vector3(0, 1.4f, 0),
+                    new Vector3(0.07f, 2.8f, 0.07f), darkWood);
+                var ringObj = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                ringObj.name = "Ring";
+                ringObj.transform.SetParent(ch.transform);
+                ringObj.transform.localScale = new Vector3(2.6f, 0.12f, 2.6f);
+                ringObj.GetComponent<Renderer>().material = darkWood;
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.PI / 4f;
+                    var candle = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    candle.name = "Candle";
+                    candle.transform.SetParent(ch.transform);
+                    candle.transform.localPosition = new Vector3(Mathf.Cos(a) * 1.2f, 0.32f, Mathf.Sin(a) * 1.2f);
+                    candle.transform.localScale = new Vector3(0.20f, 0.34f, 0.20f);
+                    candle.GetComponent<Renderer>().material = flame;
+                }
+                var cl = ch.AddComponent<Light>();
+                cl.type = LightType.Point;
+                cl.color = new Color(1f, 0.72f, 0.42f);
+                cl.range = 16f;
+                cl.intensity = 1.8f;
+            }
+
+            // NPCたち
+            Npc(root.transform, "Vendor", new Vector3(-11.2f, 0, CZ + 3.4f), 140f,
+                new Color(0.45f, 0.30f, 0.18f), warmWhite);
+            Npc(root.transform, "Villager", new Vector3(6.8f, 0, CZ + 9.6f), 180f,
+                new Color(0.35f, 0.42f, 0.30f), warmWhite);
+            Npc(root.transform, "Celestial Wanderer", new Vector3(11.5f, 0, CZ + 4f), 215f,
+                new Color(0.30f, 0.45f, 0.65f), cyan);
+            // VIP像（円形台座の上、金の王冠）
+            var vip = Npc(root.transform, "VIP", new Vector3(8.5f, 0.85f, CZ - 2f), 180f,
+                new Color(0.55f, 0.52f, 0.48f), new Color(0.9f, 0.72f, 0.3f));
+            Box(vip.transform, "Crown", new Vector3(0, 2.05f, 0),
+                new Vector3(0.42f, 0.28f, 0.42f), gold);
+
+            // 樽・木箱・棚の品物
+            foreach (var p in new[]
+            {
+                new Vector3(-15f, 0, CZ - 8f), new Vector3(-14.3f, 0, CZ - 7.4f),
+                new Vector3(15f, 0, CZ - 8f), new Vector3(-15f, 0, CZ + 9f),
+            })
+            {
+                var barrel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                barrel.name = "Barrel";
+                barrel.transform.SetParent(root.transform);
+                barrel.transform.localPosition = p + new Vector3(0, 0.45f, 0);
+                barrel.transform.localScale = new Vector3(0.62f, 0.45f, 0.62f);
+                barrel.GetComponent<Renderer>().material = wood;
+            }
+            foreach (var p in new[]
+            {
+                new Vector3(14.8f, 0, CZ + 9f), new Vector3(-14.8f, 0, CZ - 2f),
+            })
+            {
+                Box(root.transform, "Crate", p + new Vector3(0, 0.4f, 0),
+                    new Vector3(0.8f, 0.8f, 0.8f), wood, 16f);
+                Box(root.transform, "Crate2", p + new Vector3(0.12f, 1.12f, 0.08f),
+                    new Vector3(0.6f, 0.6f, 0.6f), wood, -10f);
+            }
+
+
+            // DUNGEONS（右側アーチ、橙テキスト）
+            var arch = new GameObject("DungeonsArch");
+            arch.transform.SetParent(root.transform);
+            arch.transform.localPosition = new Vector3(W / 2f - 0.6f, 0, CZ + 3f);
+            arch.transform.localRotation = Quaternion.Euler(0, -90f, 0);
+            foreach (int side in new[] { -1, 1 })
+                Box(arch.transform, "ArchPillar", new Vector3(side * 2.2f, 2.6f, 0),
+                    new Vector3(0.9f, 5.2f, 0.9f), wall);
+            Box(arch.transform, "ArchTop", new Vector3(0, 5.6f, 0),
+                new Vector3(5.6f, 0.9f, 1f), wall);
+            var portalMat = Flat(new Color(0.05f, 0.08f, 0.16f));
+            portalMat.EnableKeyword("_EMISSION");
+            portalMat.SetColor("_EmissionColor", new Color(0.10f, 0.25f, 0.55f) * 1.2f);
+            Box(arch.transform, "Portal", new Vector3(0, 2.5f, 0.25f),
+                new Vector3(3.6f, 5f, 0.15f), portalMat);
+            FloatText(arch.transform, "DUNGEONS", new Vector3(0, 6.7f, -0.7f),
+                new Color(1f, 0.55f, 0.15f), 0.11f);
+
+            // Yamatoポスター（階段右）
+            var poster = new GameObject("YamatoPoster");
+            poster.transform.SetParent(root.transform);
+            poster.transform.localPosition = new Vector3(5.2f, 0, CZ + D / 2f - 1f);
+            Box(poster.transform, "PosterBoard", new Vector3(0, 2.3f, 0),
+                new Vector3(2f, 4.6f, 0.15f), Flat(new Color(0.08f, 0.08f, 0.10f)));
+            FloatText(poster.transform, "FREE LIMITED UGC", new Vector3(0, 4f, -0.14f), warmWhite, 0.055f);
+            FloatText(poster.transform, "The Yamato", new Vector3(0, 3.3f, -0.14f), cyan, 0.08f);
+            FloatText(poster.transform, "SOLD OUT!", new Vector3(0, 1.2f, -0.14f),
+                new Color(1f, 0.4f, 0.35f), 0.07f);
+
+            // 台座に刺さる青く光る刀
+            var glowBlade = Flat(new Color(0.55f, 0.85f, 1f));
+            glowBlade.EnableKeyword("_EMISSION");
+            glowBlade.SetColor("_EmissionColor", new Color(0.35f, 0.7f, 1f) * 2.4f);
+            Box(root.transform, "YamatoBlade", new Vector3(8.5f, 1.9f, CZ - 2f),
+                new Vector3(0.07f, 2.2f, 0.16f), glowBlade);
+            Box(root.transform, "YamatoGuard", new Vector3(8.5f, 2.95f, CZ - 2f),
+                new Vector3(0.34f, 0.07f, 0.34f), gold);
+            Box(root.transform, "YamatoGrip", new Vector3(8.5f, 3.3f, CZ - 2f),
+                new Vector3(0.11f, 0.65f, 0.11f), darkWood);
+            var bladeLight = new GameObject("BladeLight");
+            bladeLight.transform.SetParent(root.transform);
+            bladeLight.transform.localPosition = new Vector3(8.5f, 2.2f, CZ - 2f);
+            var bl = bladeLight.AddComponent<Light>();
+            bl.type = LightType.Point;
+            bl.color = new Color(0.45f, 0.75f, 1f);
+            bl.range = 7f;
+            bl.intensity = 1.4f;
+
+            // 金貨の山（宝箱の横）
+            for (int i = 0; i < 5; i++)
+            {
+                var pile = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pile.name = "GoldPile";
+                pile.transform.SetParent(root.transform);
+                pile.transform.localPosition = new Vector3(-3.4f + (i % 3) * 0.5f, 0.10f + i * 0.05f, CZ + 4.6f + (i / 3) * 0.5f);
+                pile.transform.localScale = new Vector3(0.55f, 0.10f, 0.55f);
+                pile.GetComponent<Renderer>().material = gold;
+            }
+
+            // LEADERBOARD（上階回廊の壁）
+            Box(root.transform, "Leaderboard", new Vector3(-9f, 8.4f, CZ + D / 2f - 0.45f),
+                new Vector3(4.4f, 2.6f, 0.12f), Flat(new Color(0.08f, 0.08f, 0.10f)));
+            FloatText(root.transform, "LEADERBOARD", new Vector3(-9f, 9.3f, CZ + D / 2f - 0.6f),
+                warmWhite, 0.075f);
+
             return root;
+        }
+
+        private static GameObject Npc(Transform parent, string name, Vector3 pos,
+            float rotY, Color robe, Color textColor)
+        {
+            var npc = new GameObject("Npc_" + name);
+            npc.transform.SetParent(parent);
+            npc.transform.localPosition = pos;
+            npc.transform.localRotation = Quaternion.Euler(0, rotY, 0);
+            var robeMat = Flat(robe);
+            var skin = Flat(new Color(0.92f, 0.76f, 0.60f));
+            // ローブ（円錐状）
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            body.name = "Robe";
+            body.transform.SetParent(npc.transform);
+            body.transform.localPosition = new Vector3(0, 0.75f, 0);
+            body.transform.localScale = new Vector3(0.62f, 0.75f, 0.62f);
+            body.GetComponent<Renderer>().material = robeMat;
+            Box(npc.transform, "Belt", new Vector3(0, 0.95f, 0),
+                new Vector3(0.56f, 0.12f, 0.56f), Flat(new Color(0.25f, 0.18f, 0.12f)));
+            foreach (int side in new[] { -1, 1 })
+            {
+                var arm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                arm.name = "Arm";
+                arm.transform.SetParent(npc.transform);
+                arm.transform.localPosition = new Vector3(side * 0.38f, 1.05f, 0);
+                arm.transform.localScale = new Vector3(0.16f, 0.42f, 0.16f);
+                arm.transform.localRotation = Quaternion.Euler(0, 0, side * 12f);
+                arm.GetComponent<Renderer>().material = robeMat;
+            }
+            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            head.name = "Head";
+            head.transform.SetParent(npc.transform);
+            head.transform.localPosition = new Vector3(0, 1.72f, 0);
+            head.transform.localScale = new Vector3(0.42f, 0.46f, 0.42f);
+            head.GetComponent<Renderer>().material = skin;
+            var hood = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            hood.name = "Hood";
+            hood.transform.SetParent(npc.transform);
+            hood.transform.localPosition = new Vector3(0, 1.80f, 0.06f);
+            hood.transform.localScale = new Vector3(0.50f, 0.52f, 0.50f);
+            hood.GetComponent<Renderer>().material = robeMat;
+            FloatText(npc.transform, name, new Vector3(0, 2.45f, 0), textColor, 0.07f);
+            return npc;
         }
     }
 }
