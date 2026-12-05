@@ -9,8 +9,8 @@ namespace ReLynestra.Player
     {
         public static PlayerStatus Instance { get; private set; }
 
-        public float MaxHp { get; private set; } = 100f;
-        public float Hp { get; private set; } = 100f;
+        public float MaxHp { get; private set; } = 250f;
+        public float Hp { get; private set; } = 250f;
         public float MaxStamina { get; private set; } = 100f;
         public float Stamina { get; private set; } = 100f;
 
@@ -32,7 +32,7 @@ namespace ReLynestra.Player
             var gm = Core.GameManager.Instance;
             if (gm != null)
             {
-                MaxHp = 100f + (gm.Save.Level - 1) * 10f;
+                MaxHp = 250f + (gm.Save.Level - 1) * 10f;
                 Hp = MaxHp;
                 gm.OnLevelUp += OnLevelUp;
             }

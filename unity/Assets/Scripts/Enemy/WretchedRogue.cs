@@ -7,8 +7,8 @@ namespace ReLynestra.Enemy
         {
             IsElite = elite;
             DisplayName = elite ? "Elite Wretched Rogue" : "Wretched Rogue";
-            MaxHp = elite ? 300f : 100f;
-            AttackDamage = elite ? 18f : 12f;
+            MaxHp = elite ? 800f : 350f;
+            AttackDamage = elite ? 24f : 16f;
             MoveSpeed = elite ? 1.7f : 1.5f;
         }
     }

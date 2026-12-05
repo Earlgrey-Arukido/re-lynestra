@@ -18,6 +18,7 @@ namespace ReLynestra.Combat
         private float swingCooldown;
 
         public bool IsHeld => heldBy != null;
+        public XRNode HeldNode { get; private set; } = XRNode.RightHand;
         public float TipSpeed { get; private set; }
 
         private Transform Tip => transform.Find("Tip");
@@ -100,7 +101,11 @@ namespace ReLynestra.Combat
                         GripPressed(node))
                     {
                         heldBy = FindHandTransform(node);
-                        if (heldBy != null) break;
+                        if (heldBy != null)
+                        {
+                            HeldNode = node;
+                            break;
+                        }
                     }
                 }
             }

@@ -6,7 +6,7 @@ namespace ReLynestra.Combat
 {
     /// <summary>
     /// 斬撃判定：刀の刃（柄〜刃先の線分）と敵の距離で当てる。
-    /// ダメージ = 振り速度 × 6（上限80）、最低速度2.5m/s。敵ごとに0.35秒クールダウン。
+    /// ダメージ = 振り速度 × 8（上限90、本家刀約40/ヒット・敵HP約350に合わせた）、最低速度2.5m/s。敵ごとに0.35秒クールダウン。
     /// ダメージ数字を表示する。
     /// </summary>
     public class CombatHitSystem : MonoBehaviour
@@ -39,7 +39,7 @@ namespace ReLynestra.Combat
                 Vector3 center = enemy.transform.position + Vector3.up * 1.1f;
                 if (DistancePointSegment(center, a, b) > 0.55f) continue;
 
-                float damage = Mathf.Min(katana.TipSpeed * 6f, 80f);
+                float damage = Mathf.Min(katana.TipSpeed * 8f, 90f);
                 hitCooldowns[enemy] = Time.time + 0.35f;
                 enemy.TakeDamage(damage);
                 SpawnDamageNumber(center + Vector3.up * 0.9f, damage);
