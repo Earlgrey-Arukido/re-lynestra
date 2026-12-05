@@ -52,6 +52,16 @@ namespace ReLynestra.EditorTools
             cc.stepOffset = 0.35f;
             cc.slopeLimit = 50f;
             rig.AddComponent<Locomotion>();
+            rig.AddComponent<HandGloves>();
+            // XRI標準の移動/ターン/テレポートは無効化（自前Locomotionと競合するため）
+            foreach (var behaviour in rig.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                string n = behaviour.GetType().Name;
+                if (n.Contains("MoveProvider") || n.Contains("TurnProvider") ||
+                    n.Contains("TeleportationProvider") || n.Contains("TeleportationArea") ||
+                    n.Contains("TeleportationAnchor"))
+                    behaviour.enabled = false;
+            }
 
             // 地面
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);

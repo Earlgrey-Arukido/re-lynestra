@@ -43,7 +43,7 @@ namespace ReLynestra.Combat
                 go.transform.localPosition = pos;
                 go.transform.localScale = scale;
                 go.GetComponent<Renderer>().material = mat;
-                Object.Destroy(go.GetComponent<Collider>());
+                Object.DestroyImmediate(go.GetComponent<Collider>());
                 return go;
             }
 
