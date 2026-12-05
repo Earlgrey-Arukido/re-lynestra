@@ -3,6 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using ReLynestra.Player;
 using ReLynestra.World;
+using ReLynestra.Combat;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 
@@ -44,6 +45,13 @@ namespace ReLynestra.EditorTools
             }
             rig.transform.position = new Vector3(0f, 0f, 52f);
             rig.AddComponent<PlayerStatus>();
+            var cc = rig.GetComponent<CharacterController>() ?? rig.AddComponent<CharacterController>();
+            cc.radius = 0.3f;
+            cc.height = 1.7f;
+            cc.center = new Vector3(0, 0.85f, 0);
+            cc.stepOffset = 0.35f;
+            cc.slopeLimit = 50f;
+            rig.AddComponent<Locomotion>();
 
             // 地面
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -65,6 +73,7 @@ namespace ReLynestra.EditorTools
             }
 
             LobbyBuilder.Build();
+            KatanaObject.Build(new Vector3(1.2f, 1.1f, 54f));
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
             Debug.Log("[ReLynestra] Main scene built.");
