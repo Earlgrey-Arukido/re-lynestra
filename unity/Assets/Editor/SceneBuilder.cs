@@ -42,13 +42,17 @@ namespace ReLynestra.EditorTools
                 cam.transform.SetParent(rig.transform);
                 cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             }
-            rig.transform.position = new Vector3(0f, 0f, -16f);
+            rig.transform.position = new Vector3(0f, 0f, 52f);
             rig.AddComponent<PlayerStatus>();
 
             // 地面
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.localScale = new Vector3(20f, 1f, 20f);
+            ground.transform.position = new Vector3(0f, -0.08f, 60f);
+            ground.transform.localScale = new Vector3(30f, 1f, 30f);
+            var groundMat = new Material(Shader.Find("Standard"));
+            groundMat.color = new Color(0.32f, 0.42f, 0.28f);
+            ground.GetComponent<Renderer>().material = groundMat;
 
             // XRI入力アクションを有効化（これがないと頭・手が固定される）
             string[] actionGuids = AssetDatabase.FindAssets("XRI Default Input Actions t:InputActionAsset");

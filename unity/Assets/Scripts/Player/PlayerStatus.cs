@@ -29,7 +29,7 @@ namespace ReLynestra.Player
         private void Awake()
         {
             Instance = this;
-            var gm = GameManager.Instance;
+            var gm = Core.GameManager.Instance;
             if (gm != null)
             {
                 MaxHp = 100f + (gm.Save.Level - 1) * 10f;
