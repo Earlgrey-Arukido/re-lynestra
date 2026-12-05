@@ -1,0 +1,11 @@
+# #general 徹底調査（2026-12-06、総数6,984件、最古2023/11/11）
+- 歴史：2023/11リリース→2024/1-5休止→2024/9-10 OPEN BETA活発→2024/10/28開発終了。開発者名Amp。
+- 理想形は「オープンワールドMMO＋インスタンスダンジョン」（開発者発言2024/09/12）
+- レベルキャップ60。育成ルート：〜Lv30 Crystal Cavern Hardボス直行、Lv30-40 Ancient Ruins Normalボス直行
+- 武器：Katana、Scythe、Daggers、Staff、Sword、Spear、Axe、Bow、Amulet。装備でモーションセットが変わる。クラスによる武器ロックなし
+- 評価：Daggers最高火力、Katana速度と火力の両立、Staff高火力、ScytheはUlt＋スタミナ、Amuletは重攻撃とクラッシュ勝ち
+- Ultゲージはダメージで溜まる。Scythe Ult：最大スタミナ時速度上昇＋ダメージ+16
+- ダンジョン：Catacombs、Crystal Cavern、Ancient Ruins、Enchanted Forest、Swamp、Void系
+- ボス貢献度は総ダメージ5%基準。パーティ人数で敵スケーリング
+- 経済：Goldブースト上限175%（Premium50%＋週末50%等）、週末XP/Gold+50%＋復活回数増
+- 武器Tier 2/4は使用率低で削除（2023/11）
