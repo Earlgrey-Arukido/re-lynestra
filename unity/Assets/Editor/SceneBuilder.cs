@@ -3,6 +3,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using ReLynestra.Player;
 using ReLynestra.World;
+using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
 
 namespace ReLynestra.EditorTools
 {
@@ -47,6 +49,16 @@ namespace ReLynestra.EditorTools
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.localScale = new Vector3(20f, 1f, 20f);
+
+            // XRI入力アクションを有効化（これがないと頭・手が固定される）
+            string[] actionGuids = AssetDatabase.FindAssets("XRI Default Input Actions t:InputActionAsset");
+            if (actionGuids.Length > 0)
+            {
+                var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(
+                    AssetDatabase.GUIDToAssetPath(actionGuids[0]));
+                var manager = rig.AddComponent<InputActionManager>();
+                manager.actionAssets = new System.Collections.Generic.List<InputActionAsset> { actions };
+            }
 
             LobbyBuilder.Build();
 
