@@ -2,6 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using ReLynestra.Player;
+using ReLynestra.World;
 
 namespace ReLynestra.EditorTools
 {
@@ -46,6 +47,8 @@ namespace ReLynestra.EditorTools
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.localScale = new Vector3(20f, 1f, 20f);
+
+            LobbyBuilder.Build();
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
             Debug.Log("[ReLynestra] Main scene built.");
