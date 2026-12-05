@@ -1,0 +1,54 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using ReLynestra.Player;
+
+namespace ReLynestra.EditorTools
+{
+    /// <summary>Re:Lynestra メインシーンを構築する（メニュー: ReLynestra > Build Main Scene）</summary>
+    public static class SceneBuilder
+    {
+        [MenuItem("ReLynestra/Build Main Scene")]
+        public static void Build()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // 照明
+            var sun = new GameObject("Directional Light");
+            var light = sun.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.1f;
+            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            // XR Origin（XRI Starter Assets）
+            string[] guids = AssetDatabase.FindAssets("XR Origin (XR Rig) t:Prefab");
+            GameObject rig = null;
+            if (guids.Length > 0)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    AssetDatabase.GUIDToAssetPath(guids[0]));
+                rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                rig.name = "XR Origin (XR Rig)";
+            }
+            else
+            {
+                rig = new GameObject("XR Origin (XR Rig)");
+                var cam = new GameObject("Main Camera");
+                cam.AddComponent<Camera>();
+                cam.tag = "MainCamera";
+                cam.transform.SetParent(rig.transform);
+                cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            }
+            rig.transform.position = new Vector3(0f, 0f, -16f);
+            rig.AddComponent<PlayerStatus>();
+
+            // 地面
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.localScale = new Vector3(20f, 1f, 20f);
+
+            EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
+            Debug.Log("[ReLynestra] Main scene built.");
+        }
+    }
+}
