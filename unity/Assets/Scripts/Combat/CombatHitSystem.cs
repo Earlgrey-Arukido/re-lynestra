@@ -40,9 +40,11 @@ namespace ReLynestra.Combat
                 if (DistancePointSegment(center, a, b) > 0.55f) continue;
 
                 float damage = Mathf.Min(katana.TipSpeed * 8f, 90f);
+                if (Sheath.Instance != null) damage *= Sheath.Instance.DamageMultiplier;
                 hitCooldowns[enemy] = Time.time + 0.35f;
                 enemy.TakeDamage(damage);
-                SpawnDamageNumber(center + Vector3.up * 0.9f, damage);
+                KatanaSkills.Instance?.AddUltGauge(damage);
+                ShowDamageNumber(center + Vector3.up * 0.9f, damage);
                 Debug.Log($"[Combat] hit {enemy.DisplayName} dmg={damage:F0} speed={katana.TipSpeed:F1}");
             }
         }
@@ -55,7 +57,7 @@ namespace ReLynestra.Combat
             return Vector3.Distance(p, a + ab * t);
         }
 
-        private static void SpawnDamageNumber(Vector3 pos, float damage)
+        public static void ShowDamageNumber(Vector3 pos, float damage)
         {
             var go = new GameObject("DamageNumber");
             go.transform.position = pos;

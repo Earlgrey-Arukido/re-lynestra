@@ -5,6 +5,7 @@ using ReLynestra.Player;
 using ReLynestra.World;
 using ReLynestra.Combat;
 using ReLynestra.Enemy;
+using ReLynestra.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 
@@ -88,6 +89,10 @@ namespace ReLynestra.EditorTools
             KatanaObject.Build(new Vector3(1.2f, 1.1f, 54f));
             var combat = new GameObject("CombatHitSystem");
             combat.AddComponent<CombatHitSystem>();
+            combat.AddComponent<KatanaSkills>();
+            combat.AddComponent<Sheath>();
+            var hud = new GameObject("Hud");
+            hud.AddComponent<Hud>();
             // 検証用：ロビー右側に敵2体
             EnemyVisual.Build(new Vector3(6f, 0f, 57f), false);
             EnemyVisual.Build(new Vector3(9f, 0f, 63f), true);
