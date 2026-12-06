@@ -35,6 +35,23 @@ namespace ReLynestra.EditorTools
             foreach (var line in report) Debug.Log("[ProtoImport] " + line);
         }
 
+        [MenuItem("ReLynestra/Report Prototype Katana")]
+        public static void ReportKatana()
+        {
+            var proto = EditorSceneManager.OpenScene(
+                "Assets/ProtoAtmosphere.unity", OpenSceneMode.Additive);
+            foreach (var rootObj in proto.GetRootGameObjects())
+                ReportRecursive(rootObj.transform);
+            EditorSceneManager.CloseScene(proto, true);
+        }
+
+        private static void ReportRecursive(Transform t)
+        {
+            if (t.name == "Katana" || t.name == "Pedestal")
+                Debug.Log($"[ProtoImport] {t.name} pos={t.position} rot={t.rotation.eulerAngles} scale={t.lossyScale}");
+            for (int i = 0; i < t.childCount; i++) ReportRecursive(t.GetChild(i));
+        }
+
         [MenuItem("ReLynestra/Save PrototypeTutorial as Prefab")]
         public static void SavePrefab()
         {

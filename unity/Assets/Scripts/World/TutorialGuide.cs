@@ -133,6 +133,7 @@ public class TutorialGuide : MonoBehaviour
     private void SetLine(int index)
     {
         step = index;
+        Debug.Log($"[Guide] step -> {index}");
         if (dialogueText != null && index < Lines.Length)
             dialogueText.text = english
                 ? "ALTERNA: " + LinesEn[index]
@@ -293,6 +294,7 @@ public class TutorialGuide : MonoBehaviour
 
     private void EnterLobby(Transform camT)
     {
+        Debug.Log("[Guide] EnterLobby");
         inLobby = true;
         AudioManager.SetLobbyBgm(true);
         var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();

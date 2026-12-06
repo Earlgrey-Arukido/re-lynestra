@@ -91,7 +91,7 @@ namespace ReLynestra.EditorTools
                 "Assets/PrototypeTutorial.prefab");
             if (protoPrefab != null)
                 PrefabUtility.InstantiatePrefab(protoPrefab);
-            KatanaObject.Build(new Vector3(0f, 1.32f, -14.3f));
+            KatanaObject.Build(new Vector3(0f, 1.32f, -14.3f), Quaternion.Euler(0f, 90f, 0f));
             var combat = new GameObject("CombatHitSystem");
             combat.AddComponent<CombatHitSystem>();
             combat.AddComponent<KatanaSkills>();
@@ -103,6 +103,8 @@ namespace ReLynestra.EditorTools
             hud.AddComponent<Hud>();
             // チュートリアル用ダミー（プロトタイプの的の位置に3体、動かない）
             combat.AddComponent<KatanaController>();
+            var guideObj = new GameObject("TutorialGuide");
+            guideObj.AddComponent<TutorialGuide>();
             foreach (var pos in new[]
                      {
                          new Vector3(0f, 0f, -3.5f),

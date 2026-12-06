@@ -24,11 +24,12 @@ namespace ReLynestra.Combat
 
         private Transform Tip => transform.Find("Tip");
 
-        public static GameObject Build(Vector3 position)
+        public static GameObject Build(Vector3 position, Quaternion rotation = default)
         {
             var root = new GameObject("Katana");
             root.transform.position = position;
-            root.transform.rotation = Quaternion.Euler(0, 0, 0);
+            root.transform.rotation = rotation == default
+                ? Quaternion.identity : rotation;
 
             Material Flat(Color c)
             {
