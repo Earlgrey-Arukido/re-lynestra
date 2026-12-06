@@ -56,7 +56,7 @@ namespace ReLynestra.Combat
             var steel = Flat(new Color(0.52f, 0.55f, 0.60f), 1.0f, 0.62f);
             steel.SetTexture("_MetallicGlossMap",
                 ReLynestra.Effects.EnvLighting.MakeSteelRoughness());
-            steel.SetFloat("_GlossMapScale", 0.75f);
+            steel.SetFloat("_GlossMapScale", 1.0f);
             var steelDark = Flat(new Color(0.45f, 0.48f, 0.55f), 0.85f, 0.6f);
             var edgeMat = Flat(new Color(0.96f, 0.98f, 1f), 0.9f, 0.95f);
             var hamonMat = Flat(new Color(0.92f, 0.95f, 1f), 0.4f, 0.7f);

@@ -59,13 +59,14 @@ namespace ReLynestra.Effects
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                float baseR = 0.32f + (float)rng.NextDouble() * 0.10f;
+                float rough = 0.34f + (float)rng.NextDouble() * 0.10f;
                 // 縦方向（刃の長さ方向）の細い傷
-                if (rng.NextDouble() < 0.012) baseR += 0.25f;
+                if (rng.NextDouble() < 0.012) rough += 0.28f;
                 // 曇りムラ
-                baseR += Mathf.Sin(x * 0.11f + y * 0.6f) * 0.05f;
-                baseR = Mathf.Clamp(baseR, 0.12f, 0.8f);
-                px[y * w + x] = new Color(baseR, baseR, baseR, 1f);
+                rough += Mathf.Sin(x * 0.11f + y * 0.6f) * 0.05f;
+                rough = Mathf.Clamp(rough, 0.15f, 0.8f);
+                // _MetallicGlossMap: B=金属度、A=滑らかさ(1-粗さ)
+                px[y * w + x] = new Color(0f, 0f, 0.95f, 1f - rough);
             }
             tex.SetPixels(px);
             tex.Apply();
