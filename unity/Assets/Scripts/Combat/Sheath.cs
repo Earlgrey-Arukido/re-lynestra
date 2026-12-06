@@ -26,6 +26,7 @@ namespace ReLynestra.Combat
         private Vector3 grabOffset;       // 鞘の位置オフセット（腰基準）
         private float grabYaw;            // 鞘の角度オフセット
         private bool grabbingSheath;
+        private XRNode grabbingNode;
         private float iaidoUntil = -99f;
         private bool wasHeld;
 
@@ -71,11 +72,6 @@ namespace ReLynestra.Combat
         // 金色の帯をグリップで掴んでいる間、手に追従して鞘を動かせる
         private void UpdateSheathGrab(Vector3 forward, Vector3 right)
         {
-            if (katana != null && katana.IsHeld && grabbingSheath)
-            {
-                grabbingSheath = false;
-                return;
-            }
             var cam = Camera.main;
             if (cam == null) return;
             foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
@@ -95,6 +91,7 @@ namespace ReLynestra.Combat
                 if (grip && dist < 0.42f)
                 {
                     grabbingSheath = true;
+                    grabbingNode = node;
                     // 手の腰まわり位置をそのまま鞘のオフセットにする
                     var hipNow = new Vector3(cam.transform.position.x, 0.95f,
                         cam.transform.position.z);
@@ -106,8 +103,9 @@ namespace ReLynestra.Combat
                         grabYaw = handWorld.eulerAngles.y - cam.transform.eulerAngles.y;
                     }
                 }
-                else if (grabbingSheath && !grip && dist < 0.6f)
+                else if (grabbingSheath && node == grabbingNode && !grip)
                 {
+                    // 掴んだ手が離したときだけ終了（もう片方の手では解除しない）
                     grabbingSheath = false;
                 }
             }
