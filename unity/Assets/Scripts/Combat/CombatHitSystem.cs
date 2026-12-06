@@ -22,7 +22,10 @@ namespace ReLynestra.Combat
         public static float ChargeRatio { get; private set; } = 1f;
         public const float ChargeTime = 0.625f; // 剣の攻撃速度1.6回/秒
         public const float BaseDamage = 36f;
-        public const float SwingSpeedThreshold = 10f;
+        // スイング成立は「手の速さ」で見る（Vivecraftはコントローラーの動き基準）。
+        // 刃先は柄から遠い分だけ増幅されるので、刃先10m/sは日常の振りでも届いてしまう。
+        public const float SwingGripSpeed = 2.2f;
+        public const float SwingTipSpeed = 4.0f;
         private float lastSwingAt = -99f;
 
         private KatanaObject katana;
@@ -49,7 +52,7 @@ namespace ReLynestra.Combat
             if (!prevInit) { prevTip = tip; prevInit = true; }
 
             // 物理スイングの開始/終了（刃先速度のヒステリシス）
-            if (!swinging && katana.TipSpeed > SwingSpeedThreshold)
+            if (!swinging && katana.GripSpeed > SwingGripSpeed && katana.TipSpeed > SwingTipSpeed)
             {
                 swinging = true;
                 hitThisSwing.Clear();
@@ -57,7 +60,7 @@ namespace ReLynestra.Combat
                 attackCharge = ChargeRatio;
                 lastSwingAt = Time.time;
             }
-            else if (swinging && katana.TipSpeed < 1.2f)
+            else if (swinging && katana.GripSpeed < 1.0f && katana.TipSpeed < 2.5f)
             {
                 swinging = false;
                 hitThisSwing.Clear();

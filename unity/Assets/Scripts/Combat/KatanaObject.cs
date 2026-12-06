@@ -18,6 +18,8 @@ namespace ReLynestra.Combat
         private Vector3 lastTipWorld;
         private Vector3 lastGripPos;
         private bool swingSoundArmed = true;
+        private readonly System.Collections.Generic.Queue<(float t, Vector3 tip, Vector3 grip)>
+            speedSamples = new System.Collections.Generic.Queue<(float, Vector3, Vector3)>();
         private float swingCooldown;
 
         public bool IsHeld => heldBy != null;
@@ -267,16 +269,23 @@ namespace ReLynestra.Combat
                 Vector3 tipNow = origin != null
                     ? origin.transform.InverseTransformPoint(Tip.position)
                     : Tip.position;
-                TipSpeed = Vector3.Distance(tipNow, lastTipPos) / Mathf.Max(Time.deltaTime, 0.001f);
-                lastTipPos = tipNow;
                 Vector3 gripNow = origin != null
                     ? origin.transform.InverseTransformPoint(transform.position)
                     : transform.position;
-                GripSpeed = Vector3.Distance(gripNow, lastGripPos) / Mathf.Max(Time.deltaTime, 0.001f);
+                if (!IsHeld) speedSamples.Clear();
+                speedSamples.Enqueue((Time.time, tipNow, gripNow));
+                while (speedSamples.Count > 2 &&
+                       Time.time - speedSamples.Peek().t > 0.07f)
+                    speedSamples.Dequeue();
+                var oldest = speedSamples.Peek();
+                float window = Mathf.Max(Time.time - oldest.t, 0.016f);
+                TipSpeed = Vector3.Distance(tipNow, oldest.tip) / window;
+                GripSpeed = Vector3.Distance(gripNow, oldest.grip) / window;
+                lastTipPos = tipNow;
                 lastGripPos = gripNow;
                 lastTipWorld = Tip.position;
-                if (TipSpeed < 2.5f) swingSoundArmed = true;
-                if (IsHeld && swingSoundArmed && TipSpeed > 5.0f && swingCooldown <= 0f)
+                if (TipSpeed < 2.5f && GripSpeed < 1.0f) swingSoundArmed = true;
+                if (IsHeld && swingSoundArmed && TipSpeed > 5.0f && GripSpeed > 1.8f && swingCooldown <= 0f)
                 {
                     swingSoundArmed = false;
                     swingCooldown = 0.35f;
