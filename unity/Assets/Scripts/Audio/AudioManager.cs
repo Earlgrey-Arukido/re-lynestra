@@ -55,6 +55,27 @@ namespace ReLynestra.Audio
         public static void PlaySkill() => Instance?.Play(Instance.skillClip, 0.8f);
         public static void PlayUlt() => Instance?.Play(Instance.ultClip, 1f);
 
+        private AudioClip ultChargeClip;
+        public static void PlayUltCharge()
+        {
+            if (Instance == null) return;
+            if (Instance.ultChargeClip == null)
+                Instance.ultChargeClip = MakeUltCharge();
+            Instance.Play(Instance.ultChargeClip, 0.9f);
+        }
+
+        // 0.8秒かけて「ウィーン」と上がるチャージ音
+        private static AudioClip MakeUltCharge()
+        {
+            return MakeClip(0.8f, t =>
+            {
+                float f = Mathf.Lerp(220f, 1760f, t / 0.8f);
+                float env = Mathf.Clamp01(t / 0.8f * 1.5f);
+                return (Mathf.Sin(2 * Mathf.PI * f * t) * 0.5f
+                      + Mathf.Sin(2 * Mathf.PI * f * 2f * t) * 0.2f) * env;
+            });
+        }
+
         // ---- 合成 ----
         private const int Rate = 44100;
 

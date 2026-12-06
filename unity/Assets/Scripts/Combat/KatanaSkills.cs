@@ -94,14 +94,34 @@ namespace ReLynestra.Combat
                     if (UltGauge < 100f) return;
                     UltGauge -= 100f;
                     cooldowns[3] = Time.time + 3f;
-                    Audio.AudioManager.PlayUlt();
-                    Effects.SlashEffects.SpawnPillar(feet,
-                        new Color(0.45f, 0.7f, 1f), 3f, 7f);
-                    SlashEffect(origin, new Color(0.45f, 0.70f, 1f), 6f);
-                    DamageAround(origin, 6f, 180f);
+                    StartCoroutine(UltSequence(feet));
                     break;
             }
             Debug.Log($"[Skills] cast {index}");
+        }
+
+        // ウルト演出：円形の枠が広がり0.8秒チャージ→ドーム内に斬撃が乱れ飛ぶ
+        private System.Collections.IEnumerator UltSequence(Vector3 feet)
+        {
+            var color = new Color(0.45f, 0.7f, 1f);
+            Audio.AudioManager.PlayUltCharge();
+            Effects.SlashEffects.SpawnExpandingRing(feet, color, 6f, 0.8f);
+            yield return new WaitForSeconds(0.8f);
+
+            Audio.AudioManager.PlayUlt();
+            Vector3 center = feet + Vector3.up * 1.1f;
+            Effects.SlashEffects.SpawnDome(feet, color, 6f, 0.7f);
+            DamageAround(center, 6f, 180f);
+            // ドームの中に斬撃が「しゅばばば」と連続で発生
+            for (int i = 0; i < 22; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * 5.2f;
+                var pos = feet + new Vector3(r.x, Random.Range(0.4f, 3.2f), r.y);
+                Effects.SlashEffects.SpawnSlash(pos, Random.insideUnitSphere,
+                    new Color(0.55f, 0.85f, 1f, 0.95f), Random.Range(1.0f, 1.8f));
+                if (i % 3 == 0) Audio.AudioManager.PlaySwing();
+                yield return new WaitForSeconds(0.03f);
+            }
         }
 
         private void DamageAround(Vector3 center, float radius, float damage,

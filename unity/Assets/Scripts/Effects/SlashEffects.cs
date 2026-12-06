@@ -111,6 +111,39 @@ namespace ReLynestra.Effects
         }
     }
 
+    // 広がる円形の枠（ウルトのチャージ演出）
+    public static void SpawnExpandingRing(Vector3 position, Color color,
+        float radius, float duration)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = "UltRing";
+        Object.Destroy(go.GetComponent<Collider>());
+        go.transform.position = position + Vector3.up * 0.15f;
+        go.transform.localScale = new Vector3(0.2f, 0.05f, 0.2f);
+        var mat = new Material(Shader.Find("Sprites/Default"));
+        mat.color = new Color(color.r, color.g, color.b, 0.8f);
+        go.GetComponent<Renderer>().material = mat;
+        go.AddComponent<RingExpand>().Init(radius, duration);
+    }
+
+    // ドーム状の範囲表示
+    public static void SpawnDome(Vector3 position, Color color,
+        float radius, float life)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "UltDome";
+        Object.Destroy(go.GetComponent<Collider>());
+        go.transform.position = position;
+        go.transform.localScale = new Vector3(radius * 2f, radius * 1.1f, radius * 2f);
+        var mat = new Material(Shader.Find("Sprites/Default"));
+        mat.color = new Color(color.r, color.g, color.b, 0.30f);
+        go.GetComponent<Renderer>().material = mat;
+        go.AddComponent<SlashFade>().Init(1f, life);
+        // SlashFadeは拡大してしまうのでドームは拡大量を抑える
+        var fade = go.GetComponent<SlashFade>();
+        fade.enabled = true;
+    }
+
     public class SlashFade : MonoBehaviour
     {
         private float age;
@@ -153,3 +186,33 @@ namespace ReLynestra.Effects
         }
     }
 }
+
+    public class RingExpand : MonoBehaviour
+    {
+        private float age;
+        private float radius;
+        private float duration;
+        private Renderer rend;
+
+        public void Init(float r, float d)
+        {
+            radius = r;
+            duration = d;
+            rend = GetComponent<Renderer>();
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float t = age / duration;
+            if (t >= 1f) { Destroy(gameObject); return; }
+            float cur = Mathf.Lerp(0.2f, radius * 2f, t);
+            transform.localScale = new Vector3(cur, 0.05f, cur);
+            if (rend != null)
+            {
+                Color c = rend.material.color;
+                c.a = 0.8f * (1f - t * 0.5f);
+                rend.material.color = c;
+            }
+        }
+    }
