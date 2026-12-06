@@ -109,7 +109,6 @@ namespace ReLynestra.Effects
             go.GetComponent<Renderer>().material = mat;
             go.AddComponent<SlashFade>().Init(1f, 0.6f);
         }
-    }
 
     // 広がる円形の枠（ウルトのチャージ演出）
     public static void SpawnExpandingRing(Vector3 position, Color color,
@@ -139,6 +138,7 @@ namespace ReLynestra.Effects
         mat.color = new Color(color.r, color.g, color.b, 0.30f);
         go.GetComponent<Renderer>().material = mat;
         go.AddComponent<DomeFade>().Init(life);
+    }
     }
 
     public class SlashFade : MonoBehaviour
