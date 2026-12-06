@@ -130,7 +130,15 @@ namespace ReLynestra.Combat
                 if (IsHeld && TipSpeed > minSwingSpeed && swingCooldown <= 0f)
                 {
                     swingCooldown = 0.35f;
-                    Debug.Log($"[Katana] swing speed={TipSpeed:F1} m/s");
+                    Audio.AudioManager.PlaySwing();
+                    var mid = transform.position + transform.forward * 0.45f;
+                    bool iaido = Sheath.Instance != null && Sheath.Instance.IaidoArmed;
+                    Effects.SlashEffects.SpawnSlash(mid,
+                        Tip.position - lastTipPos,
+                        iaido ? new Color(0.55f, 0.8f, 1f, 0.9f)
+                               : new Color(1f, 1f, 1f, 0.85f),
+                        iaido ? 1.5f : 1f);
+                    if (iaido) Audio.AudioManager.PlayIaido();
                 }
             }
         }

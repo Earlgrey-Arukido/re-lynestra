@@ -31,6 +31,7 @@ namespace ReLynestra.Combat
         private float sheathedSince;
         private float iaidoUntil = -99f;
         private bool wasHeld;
+        private bool chargeSoundPlayed;
 
         // 体基準の鞘の置き場所（右, 上, 前）と回転
         private Vector3 sheathLocalPos = new Vector3(-0.28f, -0.02f, 0.02f);
@@ -178,6 +179,7 @@ namespace ReLynestra.Combat
                 if (Vector3.Distance(katana.transform.position, SheathMouth) <= 0.6f)
                 {
                     IsSheathed = true;
+                    chargeSoundPlayed = false;
                     sheathedSince = Time.time;
                     if (locomotion != null) locomotion.moveSpeed = 2.6f * 1.2f;
                 }
@@ -207,6 +209,11 @@ namespace ReLynestra.Combat
                 katana.transform.rotation = sheathObj.rotation *
                     Quaternion.Euler(0, 180f, 0);
                 katana.SetBladeVisible(false);
+                if (IaidoChargeRatio >= 1f && !chargeSoundPlayed)
+                {
+                    chargeSoundPlayed = true;
+                    Audio.AudioManager.PlayCharge();
+                }
                 // 居合チャージは青色で表示
                 float charge = IaidoChargeRatio;
                 var mat = bandRenderer.material;

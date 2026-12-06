@@ -69,15 +69,18 @@ namespace ReLynestra.Combat
             {
                 case 0: // Judgement Cuts: 周囲3mに3回斬撃
                     cooldowns[0] = Time.time + 8f;
+                    Audio.AudioManager.PlaySkill();
                     SlashEffect(origin, new Color(0.55f, 0.85f, 1f), 3f);
                     DamageAround(origin, 3.2f, 45f);
                     break;
                 case 1: // Void Slash: 前方へ斬撃波
                     cooldowns[1] = Time.time + 6f;
+                    Audio.AudioManager.PlaySkill();
                     SpawnWave(katana.transform.position, forward);
                     break;
                 case 2: // Storm Piercer: 前方突進＋貫通斬り
                     cooldowns[2] = Time.time + 10f;
+                    Audio.AudioManager.PlaySkill();
                     DamageInLine(origin, forward, 6f, 1.2f, 70f);
                     SlashEffect(origin + forward * 3f, new Color(0.55f, 0.85f, 1f), 2f);
                     break;
@@ -85,6 +88,9 @@ namespace ReLynestra.Combat
                     if (UltGauge < 100f) return;
                     UltGauge -= 100f;
                     cooldowns[3] = Time.time + 3f;
+                    Audio.AudioManager.PlayUlt();
+                    Effects.SlashEffects.SpawnPillar(origin - Vector3.up * 1.2f,
+                        new Color(0.45f, 0.7f, 1f), 3f, 7f);
                     SlashEffect(origin, new Color(0.45f, 0.70f, 1f), 6f);
                     DamageAround(origin, 6f, 180f);
                     break;

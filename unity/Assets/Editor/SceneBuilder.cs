@@ -91,6 +91,9 @@ namespace ReLynestra.EditorTools
             combat.AddComponent<CombatHitSystem>();
             combat.AddComponent<KatanaSkills>();
             combat.AddComponent<Sheath>();
+            var audio = new GameObject("AudioManager");
+            audio.AddComponent<ReLynestra.Audio.AudioManager>();
+
             var hud = new GameObject("Hud");
             hud.AddComponent<Hud>();
             // 検証用：ロビー右側に敵2体
