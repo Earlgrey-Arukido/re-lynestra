@@ -120,6 +120,7 @@ namespace ReLynestra.EditorTools
                 rogue.Init(false);
                 rogue.SetPassive(100000f);
                 anchor.AddComponent<TargetDummy>();
+                anchor.AddComponent<DummyReaction>();
             }
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
