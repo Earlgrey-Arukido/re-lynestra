@@ -5,9 +5,12 @@ using ReLynestra.Player;
 namespace ReLynestra.Combat
 {
     /// <summary>
-    /// 鞘と居合：鞘は腰（頭の下・左側）に追従。刀を鞘に近づけて離すと納刀。
-    /// 納刀中は移動速度1.2倍、3秒で居合チャージ完了（金色に光る）。
-    /// 抜刀後3秒間はダメージ1.5倍。
+    /// 鞘と居合（プロトタイプと同じ方式）：
+    /// 鞘は体基準のローカル位置・回転で保持され、腰に追従する。
+    /// 金色の帯をグリップ（押した瞬間）で掴むと、掴んだ瞬間の相対位置・角度のまま
+    /// 手に完全追従し、離した場所が体基準で保存される。
+    /// 納刀中は移動速度1.2倍、3秒で居合チャージ（帯が青く光る）。
+    /// 抜刀後1.4秒以内の攻撃はダメージ1.5倍。
     /// </summary>
     public class Sheath : MonoBehaviour
     {
@@ -17,23 +20,25 @@ namespace ReLynestra.Combat
         public float IaidoChargeRatio => IsSheathed
             ? Mathf.Clamp01((Time.time - sheathedSince) / 3f) : 0f;
         public float DamageMultiplier => IaidoArmed ? 1.5f : 1f;
+        public Vector3 BandPosition => bandObj != null
+            ? bandObj.position : transform.position;
 
         private Transform sheathObj;
+        private Transform bandObj;
         private Renderer bandRenderer;
         private KatanaObject katana;
         private Locomotion locomotion;
         private float sheathedSince;
-        private Vector3 grabOffset;       // 鞘の位置オフセット（腰基準）
-        private float grabPitch;          // 鞘の縦角度オフセット（上下の傾き）
-        private bool grabbingSheath;
-        private XRNode grabbingNode;
-        private int gripReleaseFrames;
-        private Vector3 grabStartHandPos;
-        private Vector3 grabStartOffset;
-        private float grabStartHandPitch;
-        private float grabStartPitch;
         private float iaidoUntil = -99f;
         private bool wasHeld;
+
+        // 体基準の鞘の置き場所（右, 上, 前）と回転
+        private Vector3 sheathLocalPos = new Vector3(-0.28f, -0.02f, 0.02f);
+        private Quaternion sheathLocalRot = Quaternion.Euler(0, 18f, 0);
+        private XRNode? sheathGrabHand;
+        private Quaternion grabOffsetRot = Quaternion.identity;
+        private Vector3 grabOffsetPos;
+        private readonly bool[] gripWas = new bool[2];
 
         private void Awake() => Instance = this;
 
@@ -71,117 +76,99 @@ namespace ReLynestra.Combat
             gold.SetFloat("_Metallic", 0.8f);
             band.GetComponent<Renderer>().material = gold;
             bandRenderer = band.GetComponent<Renderer>();
+            bandObj = band.transform;
             DestroyImmediate(band.GetComponent<Collider>());
         }
 
-        // 金色の帯を掴むと、その瞬間の相対位置・角度を保ったまま手に追従する
-        private void UpdateSheathGrab(Vector3 forward, Vector3 right)
+        private Vector3 SheathMouth => sheathObj != null
+            ? sheathObj.position + sheathObj.forward * 0.42f
+            : transform.position;
+
+        private bool TryGetHandPose(XRNode node, out Vector3 position, out Quaternion rotation)
         {
-            var cam = Camera.main;
-            if (cam == null) return;
-            var rig = cam.transform.parent != null ? cam.transform.parent : transform;
-            var hipBase = new Vector3(cam.transform.position.x, 0.95f,
-                                      cam.transform.position.z)
-                          - right * 0.28f - forward * 0.05f;
-
-            foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
-            {
-                var device = InputDevices.GetDeviceAtXRNode(node);
-                if (!device.isValid) continue;
-                if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
-                    continue;
-                // グリップはアナログ値で判定（ボタン値のちらつき対策）
-                float gripValue = 0f;
-                if (device.TryGetFeatureValue(CommonUsages.grip, out float gv))
-                    gripValue = gv;
-                if (device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb) && gb)
-                    gripValue = 1f;
-                bool grip = gripValue > 0.6f;
-                var world = rig.TransformPoint(local);
-                float handPitch = 0f;
-                if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
-                {
-                    var hf = (rig.rotation * rot * Vector3.forward).normalized;
-                    handPitch = Mathf.Asin(Mathf.Clamp(hf.y, -1f, 1f)) * Mathf.Rad2Deg;
-                }
-
-                if (grabbingSheath && node == grabbingNode)
-                {
-                    if (!grip)
-                    {
-                        gripReleaseFrames++;
-                        if (gripReleaseFrames >= 10) grabbingSheath = false;
-                        continue;
-                    }
-                    gripReleaseFrames = 0;
-                    // 位置は手の移動量、縦角度は手の上下の傾きだけを反映（横回転は固定）
-                    grabOffset = grabStartOffset + (world - grabStartHandPos);
-                    grabOffset.y = Mathf.Clamp(grabOffset.y, -0.40f, 0.50f);
-                    grabPitch = Mathf.Clamp(grabStartPitch -
-                        (handPitch - grabStartHandPitch), -60f, 60f);
-                    continue;
-                }
-
-                // 掴み開始は金帯の近く＋刀を持っていない手だけ
-                if (katana != null && katana.IsHeld && node == katana.HeldNode)
-                    continue;
-                var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
-                if (grip && Vector3.Distance(world, bandWorld) < 0.18f)
-                {
-                    grabbingSheath = true;
-                    grabbingNode = node;
-                    gripReleaseFrames = 0;
-                    grabStartHandPos = world;
-                    grabStartOffset = grabOffset;
-                    grabStartHandPitch = handPitch;
-                    grabStartPitch = grabPitch;
-                }
-            }
+            position = Vector3.zero;
+            rotation = Quaternion.identity;
+            var device = InputDevices.GetDeviceAtXRNode(node);
+            if (!device.isValid) return false;
+            if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var localPos))
+                return false;
+            device.TryGetFeatureValue(CommonUsages.deviceRotation, out var localRot);
+            var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
+            if (origin == null) return false;
+            position = origin.transform.TransformPoint(localPos);
+            rotation = origin.transform.rotation * localRot;
+            return true;
         }
 
         private void Update()
         {
             var cam = Camera.main;
-            if (cam == null || katana == null) return;
+            if (cam == null || katana == null || sheathObj == null) return;
 
-            // 鞘は腰の左側、斜めに（金帯を掴んで位置・角度を調整可能）
-            var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
-            var right = Vector3.Cross(Vector3.up, forward);
-            var hip = new Vector3(cam.transform.position.x, 0.95f, cam.transform.position.z);
-            UpdateSheathGrab(forward, right);
-            sheathObj.position = hip - right * 0.28f - forward * 0.05f + grabOffset;
-            sheathObj.rotation = Quaternion.LookRotation(forward) *
-                                 Quaternion.Euler(grabPitch, 18f, 0);
+            Vector3 forward = cam.transform.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+            forward.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+            Vector3 head = cam.transform.position;
+            Vector3 waist = new Vector3(head.x, head.y - 0.55f, head.z);
+            float camYaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            var yawQuat = Quaternion.Euler(0f, camYaw, 0f);
 
-            // 納刀中：柄の近くでグリップしたら抜刀（判定は広めに取る）
-            if (IsSheathed && !katana.IsHeld)
+            // 金色の帯を掴んで鞘を動かす（プロトタイプ方式）
+            var nodes = new[] { XRNode.LeftHand, XRNode.RightHand };
+            for (int i = 0; i < 2; i++)
             {
-                var rig = cam.transform.parent;
-                foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
+                var device = InputDevices.GetDeviceAtXRNode(nodes[i]);
+                bool grip = device.isValid
+                    && device.TryGetFeatureValue(CommonUsages.gripButton, out bool g) && g;
+                bool gripDown = grip && !gripWas[i];
+                gripWas[i] = grip;
+
+                if (sheathGrabHand == null && gripDown
+                    && !(katana.IsHeld && katana.HeldNode == nodes[i])
+                    && TryGetHandPose(nodes[i], out Vector3 handPos, out Quaternion handRot)
+                    && Vector3.Distance(handPos, bandObj.position) <= 0.28f)
                 {
-                    var device = InputDevices.GetDeviceAtXRNode(node);
-                    if (!device.isValid) continue;
-                    if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var lp))
-                        continue;
-                    if (!device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb) || !gb)
-                        continue;
-                    var world = rig != null ? rig.TransformPoint(lp) : lp;
-                    if (Vector3.Distance(world, katana.transform.position) < 0.60f)
-                        katana.ForceGrab(node);
+                    sheathGrabHand = nodes[i];
+                    grabOffsetRot = Quaternion.Inverse(handRot) * sheathObj.rotation;
+                    grabOffsetPos = Quaternion.Inverse(handRot) * (sheathObj.position - handPos);
                 }
+                if (sheathGrabHand == nodes[i] && !grip)
+                {
+                    Vector3 rel = sheathObj.position - waist;
+                    sheathLocalPos = new Vector3(
+                        Vector3.Dot(rel, right), rel.y, Vector3.Dot(rel, forward));
+                    sheathLocalRot = Quaternion.Inverse(yawQuat) * sheathObj.rotation;
+                    sheathGrabHand = null;
+                }
+            }
+
+            if (sheathGrabHand != null
+                && TryGetHandPose(sheathGrabHand.Value, out Vector3 grabPos, out Quaternion grabRot))
+            {
+                sheathObj.position = grabPos + grabRot * grabOffsetPos;
+                sheathObj.rotation = grabRot * grabOffsetRot;
+            }
+            else
+            {
+                sheathObj.position = waist
+                    + right * sheathLocalPos.x
+                    + Vector3.up * sheathLocalPos.y
+                    + forward * sheathLocalPos.z;
+                sheathObj.rotation = yawQuat * sheathLocalRot;
             }
 
             bool held = katana.IsHeld;
 
-            // 納刀判定：持った刀を鞘口に近づけて離した
+            // 納刀判定：鞘口の近くで刀を離した
             if (wasHeld && !held && !IsSheathed)
             {
-                if (Vector3.Distance(katana.transform.position, sheathObj.position) < 0.45f)
+                if (Vector3.Distance(katana.transform.position, SheathMouth) <= 0.6f)
                 {
                     IsSheathed = true;
                     sheathedSince = Time.time;
                     if (locomotion != null) locomotion.moveSpeed = 2.6f * 1.2f;
-                    Debug.Log("[Sheath] sheathed");
                 }
             }
 
@@ -191,22 +178,17 @@ namespace ReLynestra.Combat
                 IsSheathed = false;
                 if (locomotion != null) locomotion.moveSpeed = 2.6f;
                 if (Time.time - sheathedSince >= 3f)
-                {
                     iaidoUntil = Time.time + 1.4f;
-                    Debug.Log("[Sheath] iaido armed");
-                }
             }
 
             if (IsSheathed)
             {
-                // 刀を鞘に固定：柄（持ち手）が鞘口に来るよう口元に配置し、
-                // 刃は鞘の中方向（180度反転）
-                katana.transform.position =
-                    sheathObj.TransformPoint(new Vector3(0, 0, 0.40f));
-                katana.transform.rotation = sheathObj.rotation *
-                    Quaternion.Euler(0, 180f, 0);
-                // 居合チャージは青色（通常攻撃チャージと色で区別）
-                float charge = Mathf.Clamp01((Time.time - sheathedSince) / 3f);
+                // 柄は鞘口のすぐ外、刃は鞘の中方向
+                Vector3 bladeDir = (-sheathObj.forward + Vector3.down * 0.18f).normalized;
+                katana.transform.position = SheathMouth + sheathObj.forward * 0.16f;
+                katana.transform.rotation = Quaternion.LookRotation(bladeDir, Vector3.up);
+                // 居合チャージは青色で表示
+                float charge = IaidoChargeRatio;
                 var mat = bandRenderer.material;
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor",

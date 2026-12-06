@@ -97,7 +97,10 @@ namespace ReLynestra.Combat
                     var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
                     var worldPos = origin != null
                         ? origin.transform.TransformPoint(pos) : pos;
-                    if (Vector3.Distance(worldPos, transform.position) < grabDistance &&
+                    bool nearBand = Sheath.Instance != null
+                        && Vector3.Distance(worldPos, Sheath.Instance.BandPosition) <= 0.28f;
+                    if (!nearBand
+                        && Vector3.Distance(worldPos, transform.position) < grabDistance &&
                         GripPressed(node))
                     {
                         heldBy = FindHandTransform(node);
