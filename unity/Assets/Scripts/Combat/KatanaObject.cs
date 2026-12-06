@@ -81,10 +81,10 @@ namespace ReLynestra.Combat
             // 刃先の明るい帯
             Part("Edge", PrimitiveType.Cube, new Vector3(0, -0.0215f, 0.40f),
                 new Vector3(0.0035f, 0.004f, 0.66f), edgeMat, bladeGroup.transform);
-            // 樋（両面の溝表現）
+            // 樋（両面の溝表現）：刃の厚み変化に合わせて少し内側へ
             foreach (float sx in new[] { -1f, 1f })
-                Part("Fuller", PrimitiveType.Cube, new Vector3(sx * 0.0048f, 0.008f, 0.37f),
-                    new Vector3(0.0012f, 0.009f, 0.50f), steelDark, bladeGroup.transform);
+                Part("Fuller", PrimitiveType.Cube, new Vector3(sx * 0.0041f, 0.008f, 0.33f),
+                    new Vector3(0.0007f, 0.009f, 0.42f), steelDark, bladeGroup.transform);
             // 刃文（波状の明るい帯、両面に小片を並べる）
             for (int i = 0; i < 16; i++)
             {
@@ -92,9 +92,11 @@ namespace ReLynestra.Combat
                 float y = -0.0165f + Mathf.Sin(i * 1.35f) * 0.0022f;
                 foreach (float sx in new[] { -1f, 1f })
                 {
+                    // 位置に応じて薄くなる刃に追随（はみ出さない）
+                    float tz = Mathf.Lerp(0.0095f, 0.0065f, (z - 0.06f) / 0.715f);
                     var h = Part("Hamon", PrimitiveType.Cube,
-                        new Vector3(sx * 0.0049f, y, z),
-                        new Vector3(0.001f, 0.006f, 0.034f), hamonMat, bladeGroup.transform);
+                        new Vector3(sx * (tz * 0.5f - 0.0004f), y, z),
+                        new Vector3(0.0007f, 0.006f, 0.034f), hamonMat, bladeGroup.transform);
                     h.transform.localRotation = Quaternion.Euler(
                         Mathf.Sin(i * 1.35f + 0.6f) * 18f, 0f, 0f);
                 }

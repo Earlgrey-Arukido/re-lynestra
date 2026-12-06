@@ -266,7 +266,7 @@ public class TutorialGuide : MonoBehaviour
                 break;
             case 6:
                 if (portal != null
-                    && Vector3.Distance(camT.position, portal.transform.position) < 1.4f)
+                    && Vector3.Distance(camT.position, portal.transform.position) < 1.9f)
                 {
                     EnterLobby(camT);
                 }
@@ -300,9 +300,16 @@ public class TutorialGuide : MonoBehaviour
         var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
         if (origin != null)
         {
-            Vector3 offset = new Vector3(0f, 0f, 60f) - camT.position;
-            offset.y = 0f;
-            origin.transform.position += offset;
+            Vector3 before = origin.transform.position;
+            var cc = origin.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            origin.MoveCameraToWorldLocation(
+                new Vector3(0f, camT.position.y, 60f));
+            if (cc != null) cc.enabled = true;
+            Debug.Log($"[Guide] teleported origin {before} -> {origin.transform.position}");
+            System.IO.File.WriteAllText(
+                Application.dataPath + "/teleport.txt",
+                $"origin {before} -> {origin.transform.position}, camY={camT.position.y}");
         }
         ShowDialogue();
         if (dialogueText != null)

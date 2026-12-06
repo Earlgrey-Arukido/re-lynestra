@@ -66,6 +66,8 @@ namespace ReLynestra.Player
         var wrist = new GameObject("Wrist");
         wrist.transform.SetParent(hand.root, false);
         wrist.transform.localPosition = new Vector3(0f, 0f, -0.030f);
+        // 手首の関節ベンド：手の甲の面内で親指側（体の内側）へ常時曲げる
+        wrist.transform.localRotation = Quaternion.Euler(8f, side * 18f, 0f);
         hand.wrist = wrist.transform;
         hand.isLeft = isLeft;
         var core = new GameObject("HandCore");
@@ -297,13 +299,6 @@ namespace ReLynestra.Player
         if (!TryGetHandPose(node, out Vector3 pos, out Quaternion rot)) return;
         float roll = node == XRNode.LeftHand ? 90f : -90f;
         hand.root.rotation = rot * Quaternion.Euler(90f, 0f, roll);
-        // 手首：手本体をワールドのY軸まわりに体側へ20°向ける
-        if (hand.wrist != null)
-        {
-            float ang = hand.isLeft ? -20f : 20f;
-            hand.wrist.rotation =
-                Quaternion.AngleAxis(ang, Vector3.up) * hand.root.rotation;
-        }
         hand.root.position = pos - hand.root.forward * 0.07f;
 
         InputDevice device = InputDevices.GetDeviceAtXRNode(node);

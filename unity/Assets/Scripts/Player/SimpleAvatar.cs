@@ -29,7 +29,7 @@ namespace ReLynestra.Player
             var mf = body.AddComponent<MeshFilter>();
             mf.sharedMesh = ConeDownMesh();
             body.AddComponent<MeshRenderer>().material = bodyMat;
-            body.transform.localScale = new Vector3(0.19f, 0.58f, 0.19f);
+            body.transform.localScale = new Vector3(0.115f, 0.40f, 0.115f);
             bodyCone = body.transform;
 
             // 自分の頭が視界に入らないようにカメラから除外
@@ -50,7 +50,7 @@ namespace ReLynestra.Player
             fwd.y = 0f;
             if (fwd.sqrMagnitude > 0.001f)
                 bodyCone.rotation = Quaternion.LookRotation(fwd);
-            bodyCone.position = new Vector3(hp.x, hp.y - 0.14f, hp.z);
+            bodyCone.position = new Vector3(hp.x, hp.y - 0.20f, hp.z);
         }
 
         private static Material Flat(Color c)
