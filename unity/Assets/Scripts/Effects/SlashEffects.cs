@@ -138,10 +138,7 @@ namespace ReLynestra.Effects
         var mat = new Material(Shader.Find("Sprites/Default"));
         mat.color = new Color(color.r, color.g, color.b, 0.30f);
         go.GetComponent<Renderer>().material = mat;
-        go.AddComponent<SlashFade>().Init(1f, life);
-        // SlashFadeは拡大してしまうのでドームは拡大量を抑える
-        var fade = go.GetComponent<SlashFade>();
-        fade.enabled = true;
+        go.AddComponent<DomeFade>().Init(life);
     }
 
     public class SlashFade : MonoBehaviour
@@ -212,6 +209,33 @@ namespace ReLynestra.Effects
             {
                 Color c = rend.material.color;
                 c.a = 0.8f * (1f - t * 0.5f);
+                rend.material.color = c;
+            }
+        }
+    }
+
+    public class DomeFade : MonoBehaviour
+    {
+        private float age;
+        private float life = 0.7f;
+        private Renderer rend;
+
+        public void Init(float l)
+        {
+            life = l;
+            rend = GetComponent<Renderer>();
+        }
+
+        private void Update()
+        {
+            if (rend == null) rend = GetComponent<Renderer>();
+            age += Time.deltaTime;
+            float t = age / life;
+            if (t >= 1f) { Destroy(gameObject); return; }
+            if (rend != null)
+            {
+                Color c = rend.material.color;
+                c.a = 0.30f * (1f - t);
                 rend.material.color = c;
             }
         }
