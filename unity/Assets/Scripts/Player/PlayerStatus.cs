@@ -24,6 +24,7 @@ namespace ReLynestra.Player
         public const float ParryWindow = 0.35f;
 
         public event Action OnHpChanged;
+        public event Action<bool> OnGuardBlocked;
         public event Action OnDeath;
 
         private void Awake()
@@ -81,7 +82,11 @@ namespace ReLynestra.Player
         public bool TakeDamage(float amount, out bool parried)
         {
             parried = IsParryTiming;
-            if (IsGuarding) return false;
+            if (IsGuarding)
+            {
+                OnGuardBlocked?.Invoke(parried);
+                return false;
+            }
             Hp -= amount;
             OnHpChanged?.Invoke();
             if (Hp <= 0f) OnDeath?.Invoke();

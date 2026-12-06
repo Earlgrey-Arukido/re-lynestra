@@ -33,6 +33,8 @@ namespace ReLynestra.Audio
             deathClip = MakeDeath();
             skillClip = MakeClick(700f, 0.18f);
             ultClip = MakeUlt();
+            guardClip = MakeClang(1900f, 0.18f, false);
+            parryClip = MakeClang(2600f, 0.32f, true);
             bgmSource.clip = MakeLobbyBgm();
             bgmSource.Play();
         }
@@ -62,6 +64,22 @@ namespace ReLynestra.Audio
             if (Instance.ultChargeClip == null)
                 Instance.ultChargeClip = MakeUltCharge();
             Instance.Play(Instance.ultChargeClip, 0.9f);
+        }
+
+        // 金属の「カンッ」というガード音。パリィはキラキラ付き
+        private static AudioClip MakeClang(float baseFreq, float len, bool sparkle)
+        {
+            return MakeClip(len, t =>
+            {
+                float env = Mathf.Exp(-t * (sparkle ? 14f : 22f));
+                float v = Mathf.Sin(2 * Mathf.PI * baseFreq * t) * 0.45f
+                        + Mathf.Sin(2 * Mathf.PI * baseFreq * 1.51f * t) * 0.28f
+                        + Mathf.Sin(2 * Mathf.PI * baseFreq * 2.28f * t) * 0.18f;
+                if (sparkle)
+                    v += Mathf.Sin(2 * Mathf.PI * baseFreq * 3.9f * t)
+                        * 0.16f * Mathf.Exp(-t * 8f);
+                return v * env;
+            });
         }
 
         // 0.8秒かけて「ウィーン」と上がるチャージ音
