@@ -40,6 +40,10 @@ namespace ReLynestra.Enemy
         private float cooldownTimer;
         private Transform playerHead;
 
+        /// <summary>報酬の上書き（-1なら通常通り）。訓練ダミーはXP0にする</summary>
+        public int ExpReward = -1;
+        public int GoldReward = -1;
+
         public event Action<EnemyBase> OnDeath;
         public event Action<float> OnDamaged;
 
@@ -172,8 +176,8 @@ namespace ReLynestra.Enemy
                 var gm = GameManager.Instance;
                 if (gm != null)
                 {
-                    gm.AddExp(IsElite ? 75 : 25);
-                    gm.AddGold(IsElite ? 120 : 40);
+                    gm.AddExp(ExpReward >= 0 ? ExpReward : (IsElite ? 75 : 25));
+                    gm.AddGold(GoldReward >= 0 ? GoldReward : (IsElite ? 120 : 40));
                 }
             }
         }

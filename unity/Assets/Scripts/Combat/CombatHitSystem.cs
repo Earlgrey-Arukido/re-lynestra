@@ -56,6 +56,7 @@ namespace ReLynestra.Combat
             {
                 swinging = true;
                 hitThisSwing.Clear();
+                Debug.Log($"[Combat] swing start grip={katana.GripSpeed:F1} tip={katana.TipSpeed:F1}");
                 // 振った時点でチャージ消費（バニラの攻撃クールダウン）
                 attackCharge = ChargeRatio;
                 lastSwingAt = Time.time;

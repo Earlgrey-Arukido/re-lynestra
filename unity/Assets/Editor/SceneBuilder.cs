@@ -112,6 +112,8 @@ namespace ReLynestra.EditorTools
             var guideObj = new GameObject("TutorialGuide");
             guideObj.AddComponent<TutorialGuide>();
             ReLynestra.World.TrainingPortals.Build();
+            var dummyHps = new[] { 200f, 1000f, 10000f };
+            int dummyIndex = 0;
             foreach (var pos in new[]
                      {
                          new Vector3(0f, 0f, -3.5f),
@@ -119,14 +121,18 @@ namespace ReLynestra.EditorTools
                          new Vector3(3.2f, 0f, 3f),
                      })
             {
+                int dummyLevel = dummyIndex + 1;
+                float dummyHp = dummyHps[dummyIndex];
+                dummyIndex++;
                 // 見た目は取り込んだプロトタイプの藁ダミー。当たり判定だけ置く
                 var anchor = new GameObject("DummyAnchor");
                 anchor.transform.position = pos;
                 var rogue = anchor.AddComponent<WretchedRogue>();
                 rogue.Init(false);
-                rogue.SetPassive(1000f);
+                rogue.SetPassive(dummyHp);
                 anchor.AddComponent<TargetDummy>();
                 var reaction = anchor.AddComponent<DummyReaction>();
+                reaction.Level = dummyLevel;
                 // ダミーは部品がバラバラの兄弟オブジェクトなので、土台位置に
                 // ピボットを作り、近くの部品を全部その下に集めて一体で傾けられるようにする
                 var tutorialRoot = GameObject.Find("PrototypeTutorial");
