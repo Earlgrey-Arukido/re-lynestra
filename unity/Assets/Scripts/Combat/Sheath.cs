@@ -14,6 +14,8 @@ namespace ReLynestra.Combat
         public static Sheath Instance { get; private set; }
         public bool IsSheathed { get; private set; }
         public bool IaidoArmed => Time.time < iaidoUntil;
+        public float IaidoChargeRatio => IsSheathed
+            ? Mathf.Clamp01((Time.time - sheathedSince) / 3f) : 0f;
         public float DamageMultiplier => IaidoArmed ? 1.5f : 1f;
 
         private Transform sheathObj;
@@ -21,6 +23,9 @@ namespace ReLynestra.Combat
         private KatanaObject katana;
         private Locomotion locomotion;
         private float sheathedSince;
+        private Vector3 grabOffset;       // 鞘の位置オフセット（腰基準）
+        private float grabYaw;            // 鞘の角度オフセット
+        private bool grabbingSheath;
         private float iaidoUntil = -99f;
         private bool wasHeld;
 
@@ -63,18 +68,60 @@ namespace ReLynestra.Combat
             DestroyImmediate(band.GetComponent<Collider>());
         }
 
+        // 金色の帯をグリップで掴んでいる間、手に追従して鞘を動かせる
+        private void UpdateSheathGrab(Vector3 forward, Vector3 right)
+        {
+            if (katana != null && katana.IsHeld && grabbingSheath)
+            {
+                grabbingSheath = false;
+                return;
+            }
+            var cam = Camera.main;
+            if (cam == null) return;
+            foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
+            {
+                var device = InputDevices.GetDeviceAtXRNode(node);
+                if (!device.isValid) continue;
+                if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
+                    continue;
+                if (!device.TryGetFeatureValue(CommonUsages.gripButton, out bool grip))
+                    continue;
+                var world = transform.TransformPoint(local);
+                float dist = Vector3.Distance(world, sheathObj.position);
+                if (grip && dist < 0.30f)
+                {
+                    grabbingSheath = true;
+                    // 手の腰まわり位置をそのまま鞘のオフセットにする
+                    var hipNow = new Vector3(cam.transform.position.x, 0.95f,
+                        cam.transform.position.z);
+                    grabOffset = world - (hipNow - right * 0.28f - forward * 0.05f);
+                    grabOffset.y = Mathf.Clamp(grabOffset.y, -0.25f, 0.35f);
+                    if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
+                    {
+                        var handWorld = transform.rotation * rot;
+                        grabYaw = handWorld.eulerAngles.y - cam.transform.eulerAngles.y;
+                    }
+                }
+                else if (grabbingSheath && !grip && dist < 0.6f)
+                {
+                    grabbingSheath = false;
+                }
+            }
+        }
+
         private void Update()
         {
             var cam = Camera.main;
             if (cam == null || katana == null) return;
 
-            // 鞘は腰の左側、斜めに
+            // 鞘は腰の左側、斜めに（金帯を掴んで位置・角度を調整可能）
             var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
             var right = Vector3.Cross(Vector3.up, forward);
             var hip = new Vector3(cam.transform.position.x, 0.95f, cam.transform.position.z);
-            sheathObj.position = hip - right * 0.28f - forward * 0.05f;
+            UpdateSheathGrab(forward, right);
+            sheathObj.position = hip - right * 0.28f - forward * 0.05f + grabOffset;
             sheathObj.rotation = Quaternion.LookRotation(forward) *
-                                 Quaternion.Euler(0, 18f, 0);
+                                 Quaternion.Euler(0, 18f + grabYaw, 0);
 
             bool held = katana.IsHeld;
 
@@ -104,21 +151,16 @@ namespace ReLynestra.Combat
 
             if (IsSheathed)
             {
-                // 刀を鞘に固定
+                // 刀を鞘に固定（刃側から入るよう180度反転：柄が外側）
                 katana.transform.position = sheathObj.position;
-                katana.transform.rotation = sheathObj.rotation;
-                // チャージ完了で金帯が光る
-                bool charged = Time.time - sheathedSince >= 3f;
+                katana.transform.rotation = sheathObj.rotation *
+                    Quaternion.Euler(0, 180f, 0);
+                // 居合チャージは青色（通常攻撃チャージと色で区別）
+                float charge = Mathf.Clamp01((Time.time - sheathedSince) / 3f);
                 var mat = bandRenderer.material;
-                if (charged)
-                {
-                    mat.EnableKeyword("_EMISSION");
-                    mat.SetColor("_EmissionColor", new Color(1f, 0.8f, 0.3f) * 1.8f);
-                }
-                else
-                {
-                    mat.DisableKeyword("_EMISSION");
-                }
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor",
+                    new Color(0.30f, 0.60f, 1f) * (0.3f + charge * 1.7f));
             }
 
             wasHeld = held;

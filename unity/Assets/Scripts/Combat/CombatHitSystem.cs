@@ -11,6 +11,11 @@ namespace ReLynestra.Combat
     /// </summary>
     public class CombatHitSystem : MonoBehaviour
     {
+        /// <summary>通常攻撃のチャージ（0.6秒でフル、マイクラJavaの攻撃インジケーター風）</summary>
+        public static float ChargeRatio { get; private set; } = 1f;
+        public const float ChargeTime = 0.6f;
+        private float lastSwingAt = -99f;
+
         private KatanaObject katana;
         private readonly Dictionary<EnemyBase, float> hitCooldowns =
             new Dictionary<EnemyBase, float>();
@@ -22,6 +27,7 @@ namespace ReLynestra.Combat
 
         private void Update()
         {
+            ChargeRatio = Mathf.Clamp01((Time.time - lastSwingAt) / ChargeTime);
             if (katana == null || !katana.IsHeld) return;
             if (katana.TipSpeed < katana.minSwingSpeed) return;
 
@@ -39,7 +45,9 @@ namespace ReLynestra.Combat
                 Vector3 center = enemy.transform.position + Vector3.up * 1.1f;
                 if (DistancePointSegment(center, a, b) > 0.55f) continue;
 
-                float damage = Mathf.Min(katana.TipSpeed * 8f, 90f);
+                float damage = Mathf.Min(katana.TipSpeed * 8f, 60f);
+                damage *= 0.25f + 0.75f * ChargeRatio;
+                lastSwingAt = Time.time;
                 if (Sheath.Instance != null) damage *= Sheath.Instance.DamageMultiplier;
                 hitCooldowns[enemy] = Time.time + 0.35f;
                 enemy.TakeDamage(damage);

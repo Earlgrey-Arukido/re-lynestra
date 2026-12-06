@@ -11,7 +11,7 @@ namespace ReLynestra.UI
     public class Hud : MonoBehaviour
     {
         private Transform root;
-        private Transform hpFill, staFill, expFill, ultFill;
+        private Transform hpFill, staFill, expFill, ultFill, chargeFill;
         private TextMesh hpText, staText, levelText;
         private readonly TextMesh[] skillLabels = new TextMesh[4];
         private PlayerStatus status;
@@ -99,6 +99,13 @@ namespace ReLynestra.UI
             levelText = Label("Lv 1", new Vector3(-0.42f, 0.105f, -0.006f),
                 0.028f, new Color(1f, 0.85f, 0.35f));
 
+            // 攻撃チャージバー（マイクラJava風、バーの上）
+            Quad("ChargeBg", new Vector3(0, -0.105f, 0),
+                new Vector3(0.30f, 0.02f, 0.004f), slotBg);
+            chargeFill = Quad("ChargeFill", new Vector3(0, -0.105f, -0.004f),
+                new Vector3(0.001f, 0.015f, 0.004f),
+                Flat(new Color(1f, 0.95f, 0.75f), 1.1f)).transform;
+
             // HP赤バー（左）とSTA緑バー（右）
             Quad("HpBg", new Vector3(-0.185f, -0.135f, 0),
                 new Vector3(0.35f, 0.045f, 0.004f), slotBg);
@@ -157,6 +164,16 @@ namespace ReLynestra.UI
             {
                 levelText.text = "Lv " + gm.Save.Level;
                 SetBar(expFill, gm.Save.ExpRatio, 0.71f);
+            }
+
+            // チャージ表示：納刀中の居合チャージは青、それ以外は通常攻撃チャージ
+            if (chargeFill != null)
+            {
+                var sheath = Combat.Sheath.Instance;
+                if (sheath != null && sheath.IsSheathed)
+                    SetBar(chargeFill, sheath.IaidoChargeRatio, 0.29f);
+                else
+                    SetBar(chargeFill, Combat.CombatHitSystem.ChargeRatio, 0.29f);
             }
 
             var skills = Combat.KatanaSkills.Instance;
