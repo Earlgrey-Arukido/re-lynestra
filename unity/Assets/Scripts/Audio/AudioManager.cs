@@ -14,7 +14,7 @@ namespace ReLynestra.Audio
         private AudioSource bgmSource;
         private AudioSource sfxSource;
         private AudioClip swingClip, hitClip, grabClip, chargeClip, iaidoClip,
-            deathClip, skillClip, ultClip;
+            deathClip, skillClip, ultClip, guardClip, parryClip;
 
         private void Awake()
         {
