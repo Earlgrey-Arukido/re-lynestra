@@ -62,8 +62,13 @@ namespace ReLynestra.Combat
         {
             var cam = Camera.main;
             if (cam == null) return;
-            Vector3 origin = cam.transform.position;
             Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+            // 発生位置は頭ではなく体の中心（足元＋腰高）を使う
+            var xrOrigin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
+            Vector3 feet = xrOrigin != null ? xrOrigin.transform.position
+                : cam.transform.position - Vector3.up * 1.4f;
+            feet.y = 0f;
+            Vector3 origin = feet + Vector3.up * 1.1f;
 
             switch (index)
             {
@@ -71,7 +76,7 @@ namespace ReLynestra.Combat
                     cooldowns[0] = Time.time + 8f;
                     Audio.AudioManager.PlaySkill();
                     SlashEffect(origin, new Color(0.55f, 0.85f, 1f), 3f);
-                    DamageAround(origin, 3.2f, 45f);
+                    DamageAround(origin, 3.2f, 45f, true);
                     break;
                 case 1: // Void Slash: 前方へ斬撃波
                     cooldowns[1] = Time.time + 6f;
@@ -89,7 +94,7 @@ namespace ReLynestra.Combat
                     UltGauge -= 100f;
                     cooldowns[3] = Time.time + 3f;
                     Audio.AudioManager.PlayUlt();
-                    Effects.SlashEffects.SpawnPillar(origin - Vector3.up * 1.2f,
+                    Effects.SlashEffects.SpawnPillar(feet,
                         new Color(0.45f, 0.7f, 1f), 3f, 7f);
                     SlashEffect(origin, new Color(0.45f, 0.70f, 1f), 6f);
                     DamageAround(origin, 6f, 180f);
@@ -98,7 +103,8 @@ namespace ReLynestra.Combat
             Debug.Log($"[Skills] cast {index}");
         }
 
-        private void DamageAround(Vector3 center, float radius, float damage)
+        private void DamageAround(Vector3 center, float radius, float damage,
+            bool slashOnEnemies = false)
         {
             foreach (var enemy in FindObjectsOfType<EnemyBase>())
             {
@@ -108,6 +114,11 @@ namespace ReLynestra.Combat
                     enemy.TakeDamage(damage);
                     CombatHitSystem.ShowDamageNumber(
                         enemy.transform.position + Vector3.up * 2f, damage);
+                    if (slashOnEnemies)
+                        Effects.SlashEffects.SpawnSlash(
+                            enemy.transform.position + Vector3.up * 1.2f,
+                            Random.insideUnitSphere,
+                            new Color(0.4f, 0.85f, 1f, 0.9f), 1.2f);
                 }
             }
         }
