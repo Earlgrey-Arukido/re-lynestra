@@ -22,7 +22,7 @@ namespace ReLynestra.Combat
         public static float ChargeRatio { get; private set; } = 1f;
         public const float ChargeTime = 0.625f; // 剣の攻撃速度1.6回/秒
         public const float BaseDamage = 36f;
-        public const float SwingSpeedThreshold = 1.8f;
+        public const float SwingSpeedThreshold = 10f;
         private float lastSwingAt = -99f;
 
         private KatanaObject katana;
