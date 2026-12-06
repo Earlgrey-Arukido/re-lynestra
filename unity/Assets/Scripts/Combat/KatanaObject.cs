@@ -132,6 +132,16 @@ namespace ReLynestra.Combat
             }
         }
 
+        /// <summary>鞘側から抜刀させるための強制掴み</summary>
+        public bool ForceGrab(XRNode node)
+        {
+            var hand = FindHandTransform(node);
+            if (hand == null) return false;
+            heldBy = hand;
+            HeldNode = node;
+            return true;
+        }
+
         private static Transform FindHandTransform(XRNode node)
         {
             var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();

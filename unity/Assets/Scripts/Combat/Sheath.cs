@@ -27,6 +27,7 @@ namespace ReLynestra.Combat
         private float grabYaw;            // 鞘の角度オフセット
         private bool grabbingSheath;
         private XRNode grabbingNode;
+        private int gripReleaseFrames;
         private float iaidoUntil = -99f;
         private bool wasHeld;
 
@@ -102,7 +103,7 @@ namespace ReLynestra.Combat
                     var hipNow = new Vector3(cam.transform.position.x, 0.95f,
                         cam.transform.position.z);
                     grabOffset = world - (hipNow - right * 0.28f - forward * 0.05f);
-                    grabOffset.y = Mathf.Clamp(grabOffset.y, -0.25f, 0.35f);
+                    grabOffset.y = Mathf.Clamp(grabOffset.y, -0.40f, 0.50f);
                     if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
                     {
                         var handFwd = rig.rotation * rot * Vector3.forward;
@@ -114,10 +115,15 @@ namespace ReLynestra.Combat
                         }
                     }
                 }
-                else if (grabbingSheath && node == grabbingNode && !grip)
+                else if (grabbingSheath && node == grabbingNode)
                 {
-                    // 掴んだ手が離したときだけ終了（もう片方の手では解除しない）
-                    grabbingSheath = false;
+                    // 掴んでいる間は距離を見ない。離し判定は3フレーム連続で確定
+                    if (!grip)
+                    {
+                        gripReleaseFrames++;
+                        if (gripReleaseFrames >= 3) grabbingSheath = false;
+                    }
+                    else gripReleaseFrames = 0;
                 }
             }
         }
@@ -135,6 +141,24 @@ namespace ReLynestra.Combat
             sheathObj.position = hip - right * 0.28f - forward * 0.05f + grabOffset;
             sheathObj.rotation = Quaternion.LookRotation(forward) *
                                  Quaternion.Euler(0, 18f + grabYaw, 0);
+
+            // 納刀中：柄の近くでグリップしたら抜刀（判定は広めに取る）
+            if (IsSheathed && !katana.IsHeld)
+            {
+                var rig = cam.transform.parent;
+                foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
+                {
+                    var device = InputDevices.GetDeviceAtXRNode(node);
+                    if (!device.isValid) continue;
+                    if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var lp))
+                        continue;
+                    if (!device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb) || !gb)
+                        continue;
+                    var world = rig != null ? rig.TransformPoint(lp) : lp;
+                    if (Vector3.Distance(world, katana.transform.position) < 0.60f)
+                        katana.ForceGrab(node);
+                }
+            }
 
             bool held = katana.IsHeld;
 
