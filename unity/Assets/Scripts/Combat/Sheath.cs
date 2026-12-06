@@ -84,11 +84,15 @@ namespace ReLynestra.Combat
                 if (!device.isValid) continue;
                 if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
                     continue;
-                if (!device.TryGetFeatureValue(CommonUsages.gripButton, out bool grip))
+                if (!device.TryGetFeatureValue(CommonUsages.grip, out float gripValue))
                     continue;
+                bool grip = gripValue > 0.5f;
                 var world = transform.TransformPoint(local);
-                float dist = Vector3.Distance(world, sheathObj.position);
-                if (grip && dist < 0.30f)
+                var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
+                float dist = Mathf.Min(
+                    Vector3.Distance(world, bandWorld),
+                    Vector3.Distance(world, sheathObj.position));
+                if (grip && dist < 0.42f)
                 {
                     grabbingSheath = true;
                     // 手の腰まわり位置をそのまま鞘のオフセットにする
@@ -144,7 +148,7 @@ namespace ReLynestra.Combat
                 if (locomotion != null) locomotion.moveSpeed = 2.6f;
                 if (Time.time - sheathedSince >= 3f)
                 {
-                    iaidoUntil = Time.time + 3f;
+                    iaidoUntil = Time.time + 1.4f;
                     Debug.Log("[Sheath] iaido armed");
                 }
             }

@@ -11,7 +11,7 @@ namespace ReLynestra.UI
     public class Hud : MonoBehaviour
     {
         private Transform root;
-        private Transform hpFill, staFill, expFill, ultFill, chargeFill;
+        private Transform hpFill, staFill, expFill, ultFill, chargeFill, iaidoFill;
         private TextMesh hpText, staText, levelText;
         private readonly TextMesh[] skillLabels = new TextMesh[4];
         private PlayerStatus status;
@@ -64,7 +64,7 @@ namespace ReLynestra.UI
         {
             status = PlayerStatus.Instance;
             root = new GameObject("HudRoot").transform;
-            root.localScale = Vector3.one * 1.7f;
+            root.localScale = Vector3.one * 1.36f;
 
             var slotBg = Flat(new Color(0.05f, 0.06f, 0.10f, 1f));
             var slotEdge = Flat(new Color(0.75f, 0.78f, 0.85f), 0.4f);
@@ -106,6 +106,13 @@ namespace ReLynestra.UI
                 new Vector3(0.001f, 0.015f, 0.004f),
                 Flat(new Color(1f, 0.95f, 0.75f), 1.1f)).transform;
 
+            // 抜刀斬りチャージバー（青、通常チャージの下段）
+            Quad("IaidoBg", new Vector3(0, -0.128f, 0),
+                new Vector3(0.30f, 0.02f, 0.004f), slotBg);
+            iaidoFill = Quad("IaidoFill", new Vector3(0, -0.128f, -0.004f),
+                new Vector3(0.001f, 0.015f, 0.004f),
+                Flat(new Color(0.35f, 0.65f, 1f), 1.3f)).transform;
+
             // HP赤バー（左）とSTA緑バー（右）
             Quad("HpBg", new Vector3(-0.185f, -0.135f, 0),
                 new Vector3(0.35f, 0.045f, 0.004f), slotBg);
@@ -140,7 +147,7 @@ namespace ReLynestra.UI
             // 視界下部に追従（少し遅れてついてくる）
             var targetPos = cam.transform.position
                 + cam.transform.forward * 1.15f
-                + cam.transform.up * -0.34f;
+                + cam.transform.up * -0.50f;
             if (root.position == Vector3.zero)
             {
                 root.position = targetPos;
@@ -166,14 +173,19 @@ namespace ReLynestra.UI
                 SetBar(expFill, gm.Save.ExpRatio, 0.71f);
             }
 
-            // チャージ表示：納刀中の居合チャージは青、それ以外は通常攻撃チャージ
+            // チャージ表示：通常攻撃（白）と抜刀斬り（青）を別バーで
             if (chargeFill != null)
+                SetBar(chargeFill, Combat.CombatHitSystem.ChargeRatio, 0.29f);
+            if (iaidoFill != null)
             {
                 var sheath = Combat.Sheath.Instance;
-                if (sheath != null && sheath.IsSheathed)
-                    SetBar(chargeFill, sheath.IaidoChargeRatio, 0.29f);
-                else
-                    SetBar(chargeFill, Combat.CombatHitSystem.ChargeRatio, 0.29f);
+                float ratio = 0f;
+                if (sheath != null)
+                {
+                    if (sheath.IsSheathed) ratio = sheath.IaidoChargeRatio;
+                    else if (sheath.IaidoArmed) ratio = 1f;
+                }
+                SetBar(iaidoFill, ratio, 0.29f);
             }
 
             var skills = Combat.KatanaSkills.Instance;
