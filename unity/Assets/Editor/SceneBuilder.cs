@@ -54,8 +54,8 @@ namespace ReLynestra.EditorTools
             cc.stepOffset = 0.35f;
             cc.slopeLimit = 50f;
             rig.AddComponent<Locomotion>();
-            rig.AddComponent<HandGloves>();
-            rig.AddComponent<SimpleAvatar>();
+            rig.AddComponent<AvatarPlaceholder>();
+            rig.AddComponent<ControllerVisualHider>();
             rig.AddComponent<GuardInput>();
             // XRI標準の移動/ターン/テレポートは無効化（自前Locomotionと競合するため）
             foreach (var behaviour in rig.GetComponentsInChildren<MonoBehaviour>(true))

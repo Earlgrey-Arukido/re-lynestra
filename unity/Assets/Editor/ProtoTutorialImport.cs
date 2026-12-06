@@ -54,8 +54,9 @@ namespace ReLynestra.EditorTools
                 Debug.Log($"[Diag] {r.gameObject.name} enabled={r.enabled} active={r.gameObject.activeInHierarchy} mat={r.sharedMaterial?.name} {meshInfo}");
             }
             var sv = SceneView.lastActiveSceneView;
-            if (sv != null) sv.LookAt(katana.transform.position,
-                Quaternion.Euler(20f, -30f, 0f), 1.6f);
+            if (sv != null) sv.LookAt(
+                katana.transform.position + katana.transform.forward * 0.35f,
+                katana.transform.rotation * Quaternion.Euler(15f, -90f, 0f), 0.55f);
             var sb = new System.Text.StringBuilder();
             sb.AppendLine($"Katana pos={katana.transform.position} rot={katana.transform.eulerAngles}");
             foreach (var r in blade.GetComponentsInChildren<Renderer>(true))

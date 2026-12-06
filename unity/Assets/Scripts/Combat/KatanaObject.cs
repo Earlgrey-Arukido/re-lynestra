@@ -78,13 +78,10 @@ namespace ReLynestra.Combat
             bladeGo.AddComponent<MeshFilter>().sharedMesh = bladeMesh;
             bladeGo.AddComponent<MeshRenderer>().material = steel;
 
-            // 刃先の明るい帯
-            Part("Edge", PrimitiveType.Cube, new Vector3(0, -0.0215f, 0.40f),
-                new Vector3(0.0035f, 0.004f, 0.66f), edgeMat, bladeGroup.transform);
-            // 樋（両面の溝表現）：刃の厚み変化に合わせて少し内側へ
-            foreach (float sx in new[] { -1f, 1f })
-                Part("Fuller", PrimitiveType.Cube, new Vector3(sx * 0.0041f, 0.008f, 0.33f),
-                    new Vector3(0.0007f, 0.009f, 0.42f), steelDark, bladeGroup.transform);
+            // 刃先の明るい帯（刃の断面の内側に収まる細さ）
+            Part("Edge", PrimitiveType.Cube, new Vector3(0, -0.0228f, 0.40f),
+                new Vector3(0.0011f, 0.0022f, 0.66f), edgeMat, bladeGroup.transform);
+            // 樋は帯状パーツだと棒に見えるので付けない（溝は陰影で表現）
             // 刃文（波状の明るい帯、両面に小片を並べる）
             for (int i = 0; i < 16; i++)
             {
