@@ -58,6 +58,7 @@ namespace ReLynestra.Player
             var m = new Material(Shader.Find("Standard"));
             m.color = c;
             m.SetFloat("_Glossiness", 0.4f);
+            m.SetInt("_Cull", 0); // 両面表示
             return m;
         }
 
@@ -77,8 +78,8 @@ namespace ReLynestra.Player
             for (int i = 0; i < sides; i++)
             {
                 int j = (i + 1) % sides;
-                tris.Add(0); tris.Add(1 + i); tris.Add(1 + j);
-                tris.Add(1 + i); tris.Add(1 + sides); tris.Add(1 + j);
+                tris.Add(0); tris.Add(1 + j); tris.Add(1 + i);
+                tris.Add(1 + i); tris.Add(1 + j); tris.Add(1 + sides);
             }
             var mesh = new Mesh { name = "AvatarCone" };
             mesh.SetVertices(verts);

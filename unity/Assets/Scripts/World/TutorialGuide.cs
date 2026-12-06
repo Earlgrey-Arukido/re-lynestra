@@ -226,7 +226,7 @@ public class TutorialGuide : MonoBehaviour
             if (dialogueHideTimer <= 0f && dialogueCanvas != null)
                 dialogueCanvas.enabled = false;
         }
-        dialogueCanvas.transform.position = camT.position + camT.forward * 1.15f + camT.up * -0.13f;
+        dialogueCanvas.transform.position = camT.position + camT.forward * 1.15f + camT.up * -0.36f;
         dialogueCanvas.transform.rotation = camT.rotation;
 
         if (selectPhase < 2)

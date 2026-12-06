@@ -71,9 +71,9 @@ namespace ReLynestra.Combat
 
             // ===== 刃（六角断面＋切先のカスタムメッシュ、+Zへ真っ直ぐ）=====
             var bladeGroup = new GameObject("Blade");
-            bladeGroup.transform.SetParent(root.transform);
+            bladeGroup.transform.SetParent(root.transform, false);
             var bladeGo = new GameObject("BladeMesh");
-            bladeGo.transform.SetParent(bladeGroup.transform);
+            bladeGo.transform.SetParent(bladeGroup.transform, false);
             var bladeMesh = BuildBladeMesh();
             bladeGo.AddComponent<MeshFilter>().sharedMesh = bladeMesh;
             bladeGo.AddComponent<MeshRenderer>().material = steel;

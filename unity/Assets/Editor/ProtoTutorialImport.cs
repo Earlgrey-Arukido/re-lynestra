@@ -37,6 +37,37 @@ namespace ReLynestra.EditorTools
             foreach (var line in report) Debug.Log("[ProtoImport] " + line);
         }
 
+        [MenuItem("ReLynestra/Diagnose Blade")]
+        public static void DiagnoseBlade()
+        {
+            var katana = GameObject.Find("Katana");
+            if (katana == null) { Debug.Log("[Diag] Katana not found"); return; }
+            var blade = katana.transform.Find("Blade");
+            Debug.Log($"[Diag] Katana pos={katana.transform.position} rot={katana.transform.eulerAngles} scale={katana.transform.localScale}");
+            if (blade == null) { Debug.Log("[Diag] Blade group missing"); return; }
+            foreach (var r in blade.GetComponentsInChildren<Renderer>(true))
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                string meshInfo = mf != null && mf.sharedMesh != null
+                    ? $"verts={mf.sharedMesh.vertexCount} bounds={mf.sharedMesh.bounds}"
+                    : "no-mesh";
+                Debug.Log($"[Diag] {r.gameObject.name} enabled={r.enabled} active={r.gameObject.activeInHierarchy} mat={r.sharedMaterial?.name} {meshInfo}");
+            }
+            var sv = SceneView.lastActiveSceneView;
+            if (sv != null) sv.LookAt(katana.transform.position,
+                Quaternion.Euler(20f, -30f, 0f), 1.6f);
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"Katana pos={katana.transform.position} rot={katana.transform.eulerAngles}");
+            foreach (var r in blade.GetComponentsInChildren<Renderer>(true))
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                sb.AppendLine($"{r.gameObject.name} enabled={r.enabled} active={r.gameObject.activeInHierarchy} " +
+                    $"mesh={(mf != null && mf.sharedMesh != null ? mf.sharedMesh.vertexCount + "v bounds=" + mf.sharedMesh.bounds : "none")} " +
+                    $"worldPos={r.transform.position} scale={r.transform.lossyScale}");
+            }
+            System.IO.File.WriteAllText("Assets/diag.txt", sb.ToString());
+        }
+
         [MenuItem("ReLynestra/Report Prototype Roots")]
         public static void ReportRoots()
         {

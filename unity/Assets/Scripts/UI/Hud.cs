@@ -159,7 +159,7 @@ namespace ReLynestra.UI
             // 視界下部に追従（少し遅れてついてくる）
             var targetPos = cam.transform.position
                 + cam.transform.forward * 1.15f
-                + cam.transform.up * -0.50f;
+                + cam.transform.up * -0.70f;
             if (root.position == Vector3.zero)
             {
                 root.position = targetPos;
