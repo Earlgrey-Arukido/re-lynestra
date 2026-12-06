@@ -21,6 +21,8 @@ namespace ReLynestra.Combat
             new Dictionary<EnemyBase, float>();
         private readonly HashSet<EnemyBase> insideBlade = new HashSet<EnemyBase>();
         private float swingTravel;
+        private Vector3 lastGripLocal;
+        private bool gripInit;
 
         private void Start()
         {
@@ -30,14 +32,22 @@ namespace ReLynestra.Combat
         private void Update()
         {
             ChargeRatio = Mathf.Clamp01((Time.time - lastSwingAt) / ChargeTime);
-            if (katana == null || !katana.IsHeld) return;
-            // しっかり振った時だけ当てる：フレーム数ではなく「振りの移動量」で判定
-            // 手首だけの小さい動きは移動量が稼げない。0.30m分振れたら即発生（遅延なし）
+            if (katana == null || !katana.IsHeld) { gripInit = false; return; }
+            // しっかり振った時だけ当てる：刃先ではなく「握りの移動量」で判定する。
+            // 手首だけ回す動きは刃先が大きく動いても握りはほぼ動かないので当たらない。
+            // 腕ごと振れば握りが0.22m動くので即発生（遅延なし）。
+            var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
+            Vector3 gripLocal = origin != null
+                ? origin.transform.InverseTransformPoint(katana.transform.position)
+                : katana.transform.position;
+            if (!gripInit) { lastGripLocal = gripLocal; gripInit = true; }
+            float gripMove = Vector3.Distance(gripLocal, lastGripLocal);
+            lastGripLocal = gripLocal;
             if (katana.TipSpeed > 4f)
-                swingTravel += katana.TipSpeed * Time.deltaTime;
+                swingTravel += gripMove;
             else if (katana.TipSpeed < 2f)
                 swingTravel = 0f;
-            if (katana.TipSpeed <= 7f || swingTravel < 0.30f) return;
+            if (katana.TipSpeed <= 7f || swingTravel < 0.22f) return;
 
             Vector3 a = katana.transform.position;
             var tip = katana.transform.Find("Tip");
