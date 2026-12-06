@@ -55,6 +55,7 @@ namespace ReLynestra.EditorTools
             cc.slopeLimit = 50f;
             rig.AddComponent<Locomotion>();
             rig.AddComponent<HandGloves>();
+            rig.AddComponent<SimpleAvatar>();
             rig.AddComponent<GuardInput>();
             // XRI標準の移動/ターン/テレポートは無効化（自前Locomotionと競合するため）
             foreach (var behaviour in rig.GetComponentsInChildren<MonoBehaviour>(true))
@@ -112,11 +113,13 @@ namespace ReLynestra.EditorTools
                          new Vector3(3.2f, 0f, 3f),
                      })
             {
-                var dummy = EnemyVisual.Build(pos, false);
-                var dummyEnemy = dummy.GetComponentInChildren<EnemyBase>()
-                    ?? dummy.GetComponent<EnemyBase>();
-                if (dummyEnemy != null) dummyEnemy.SetPassive(100000f);
-                dummy.AddComponent<TargetDummy>();
+                // 見た目は取り込んだプロトタイプの藁ダミー。当たり判定だけ置く
+                var anchor = new GameObject("DummyAnchor");
+                anchor.transform.position = pos;
+                var rogue = anchor.AddComponent<WretchedRogue>();
+                rogue.Init(false);
+                rogue.SetPassive(100000f);
+                anchor.AddComponent<TargetDummy>();
             }
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");

@@ -16,6 +16,8 @@ namespace ReLynestra.EditorTools
         public static void Import()
         {
             var main = EditorSceneManager.GetActiveScene();
+            var old = GameObject.Find("PrototypeTutorial");
+            if (old != null) Object.DestroyImmediate(old);
             var proto = EditorSceneManager.OpenScene(
                 "Assets/ProtoAtmosphere.unity", OpenSceneMode.Additive);
 
@@ -33,6 +35,24 @@ namespace ReLynestra.EditorTools
             EditorSceneManager.SaveScene(main);
             Debug.Log($"[ProtoImport] copied={copied}");
             foreach (var line in report) Debug.Log("[ProtoImport] " + line);
+        }
+
+        [MenuItem("ReLynestra/Report Prototype Roots")]
+        public static void ReportRoots()
+        {
+            var proto = EditorSceneManager.OpenScene(
+                "Assets/ProtoAtmosphere.unity", OpenSceneMode.Additive);
+            foreach (var rootObj in proto.GetRootGameObjects())
+            {
+                Debug.Log($"[ProtoRoots] {rootObj.name} @ {rootObj.transform.position} children={rootObj.transform.childCount}");
+                if (rootObj.name == "LynestraHall")
+                    for (int i = 0; i < rootObj.transform.childCount; i++)
+                    {
+                        var ch = rootObj.transform.GetChild(i);
+                        Debug.Log($"[ProtoRoots]   - {ch.name} @ {ch.position} children={ch.childCount}");
+                    }
+            }
+            EditorSceneManager.CloseScene(proto, true);
         }
 
         [MenuItem("ReLynestra/Report Prototype Katana")]
@@ -65,20 +85,35 @@ namespace ReLynestra.EditorTools
             List<string> report, ref int copied)
         {
             Vector3 wp = src.position;
-            bool inArea = wp.z >= -22f && wp.z <= 16f;
+            bool inArea = true; // ホール全体を移す
             string n = src.name;
             if (n.Contains("Dummy") || n.Contains("Pedestal") || n.Contains("Katana")
                 || n.Contains("Spawn") || n.Contains("Tutorial"))
                 report.Add($"{n} @ {wp}");
 
-            // ダミーと刀はRe側の実物を使うので静的コピーは除外
-            if (n.StartsWith("TargetDummy") || n == "Katana") return;
+            // 刀はRe側の実物を使うので静的コピーは除外（ダミーは移す）
+            if (n == "Katana") return;
 
-            // XR系・ライト・カメラは持ち込まない
+            // XR系・カメラは持ち込まない。ライトは複製する
             if (src.GetComponent<Camera>() != null
-                || src.GetComponent<Light>() != null
                 || n.Contains("XR Origin") || n.Contains("XR Interaction"))
                 return;
+            var srcLight = src.GetComponent<Light>();
+            if (srcLight != null && src.GetComponent<MeshFilter>() == null
+                && src.GetComponent<TextMesh>() == null)
+            {
+                var lgo = new GameObject(n);
+                lgo.transform.SetParent(parent);
+                lgo.transform.position = wp;
+                lgo.transform.rotation = src.rotation;
+                var nl = lgo.AddComponent<Light>();
+                nl.type = srcLight.type;
+                nl.color = srcLight.color;
+                nl.intensity = srcLight.intensity;
+                nl.range = srcLight.range;
+                copied++;
+                return;
+            }
 
             Transform dst = parent;
             var mf = src.GetComponent<MeshFilter>();

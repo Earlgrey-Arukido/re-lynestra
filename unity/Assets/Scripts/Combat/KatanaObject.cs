@@ -54,6 +54,7 @@ namespace ReLynestra.Combat
             }
 
             var steel = Flat(new Color(0.52f, 0.55f, 0.60f), 1.0f, 0.62f);
+            steel.SetInt("_Cull", 0); // 両面表示（保険）
             steel.SetTexture("_MetallicGlossMap",
                 ReLynestra.Effects.EnvLighting.MakeSteelRoughness());
             steel.SetFloat("_GlossMapScale", 1.0f);
@@ -203,15 +204,15 @@ namespace ReLynestra.Combat
                 for (int j = 0; j < sides; j++)
                 {
                     int j2 = (j + 1) % sides;
-                    tris.Add(a + j); tris.Add(b + j); tris.Add(b + j2);
-                    tris.Add(a + j); tris.Add(b + j2); tris.Add(a + j2);
+                    tris.Add(a + j); tris.Add(b + j2); tris.Add(b + j);
+                    tris.Add(a + j); tris.Add(a + j2); tris.Add(b + j2);
                 }
             }
             int last = (rings.Count - 1) * sides;
             for (int j = 0; j < sides; j++)
             {
                 int j2 = (j + 1) % sides;
-                tris.Add(last + j); tris.Add(tipIndex); tris.Add(last + j2);
+                tris.Add(last + j); tris.Add(last + j2); tris.Add(tipIndex);
             }
             // 根元の蓋
             for (int j = 1; j < sides - 1; j++)

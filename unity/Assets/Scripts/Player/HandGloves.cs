@@ -60,37 +60,47 @@ namespace ReLynestra.Player
         hand.root = root.transform;
         float side = isLeft ? 1f : -1f;
 
+        // 手首関節：手はここから体側へ少し曲がる
+        var wrist = new GameObject("Wrist");
+        wrist.transform.SetParent(hand.root, false);
+        wrist.transform.localPosition = new Vector3(0f, 0f, -0.030f);
+        wrist.transform.localRotation = Quaternion.Euler(10f, -side * 16f, 0f);
+        var core = new GameObject("HandCore");
+        core.transform.SetParent(wrist.transform, false);
+        core.transform.localPosition = new Vector3(0f, 0f, 0.030f);
+        Transform H = core.transform; // 手本体の親
+
         // 手のひら（内側は革、外側は装甲）
-        AddBox(hand.root, "Palm", Vector3.zero, new Vector3(0.085f, 0.035f, 0.1f), blackMetal);
-        AddBox(hand.root, "PalmLeather", new Vector3(0f, -0.020f, 0f),
+        AddBox(H, "Palm", Vector3.zero, new Vector3(0.085f, 0.035f, 0.1f), blackMetal);
+        AddBox(H, "PalmLeather", new Vector3(0f, -0.020f, 0f),
             new Vector3(0.078f, 0.008f, 0.094f), leather);
-        AddBox(hand.root, "PalmHeel", new Vector3(0f, -0.002f, -0.052f),
+        AddBox(H, "PalmHeel", new Vector3(0f, -0.002f, -0.052f),
             new Vector3(0.080f, 0.032f, 0.02f), blackMetal);
         // 甲の重ねプレート（3枚のラメッラ）
         for (int i = 0; i < 3; i++)
         {
             float z = -0.018f + i * 0.026f;
-            AddBox(hand.root, "HandPlate" + i, new Vector3(0f, 0.021f + i * 0.0015f, z),
+            AddBox(H, "HandPlate" + i, new Vector3(0f, 0.021f + i * 0.0015f, z),
                 new Vector3(0.088f - i * 0.004f, 0.010f, 0.030f), i == 1 ? darkSteel : blackMetal);
-            AddBox(hand.root, "PlateTrim" + i, new Vector3(0f, 0.027f + i * 0.0015f, z + 0.013f),
+            AddBox(H, "PlateTrim" + i, new Vector3(0f, 0.027f + i * 0.0015f, z + 0.013f),
                 new Vector3(0.088f - i * 0.004f, 0.004f, 0.005f), gold);
         }
         // 甲のクリムゾンジェム
         var gem = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         gem.name = "HandGem";
         DestroyImmediate(gem.GetComponent<Collider>());
-        gem.transform.SetParent(hand.root, false);
+        gem.transform.SetParent(H, false);
         gem.transform.localPosition = new Vector3(0f, 0.030f, 0.008f);
         gem.transform.localScale = new Vector3(0.020f, 0.010f, 0.026f);
         gem.GetComponent<Renderer>().material = gemMat;
-        AddBox(hand.root, "GemFrame", new Vector3(0f, 0.026f, 0.008f),
+        AddBox(H, "GemFrame", new Vector3(0f, 0.026f, 0.008f),
             new Vector3(0.026f, 0.006f, 0.032f), gold);
         // ナックルガード（4つの小スパイク）
-        AddBox(hand.root, "KnuckleBar", new Vector3(0f, 0.020f, 0.052f),
+        AddBox(H, "KnuckleBar", new Vector3(0f, 0.020f, 0.052f),
             new Vector3(0.086f, 0.014f, 0.012f), darkSteel);
         float[] kx = { -0.033f, -0.011f, 0.011f, 0.033f };
         foreach (float x in kx)
-            AddCone(hand.root, "KnuckleSpike", new Vector3(x * side, 0.030f, 0.052f),
+            AddCone(H, "KnuckleSpike", new Vector3(x * side, 0.030f, 0.052f),
                 0.0055f, 0.016f, gold, Quaternion.Euler(90f, 0f, 0f));
         // 手首のラメッラ（3段）
         for (int i = 0; i < 3; i++)
@@ -133,7 +143,7 @@ namespace ReLynestra.Player
             float len = fingerLen[i];
             float l1 = len * 0.46f, l2 = len * 0.34f, l3 = len * 0.30f;
             var baseJoint = new GameObject("Finger" + i);
-            baseJoint.transform.SetParent(hand.root, false);
+            baseJoint.transform.SetParent(H, false);
             baseJoint.transform.localPosition = new Vector3(fingerX[i] * side, 0f, 0.05f);
             AddJointBall(baseJoint.transform, 0.0105f, darkSteel);
             AddBox(baseJoint.transform, "Seg1", new Vector3(0f, 0f, l1 / 2f),
@@ -166,7 +176,7 @@ namespace ReLynestra.Player
 
         // 親指（3関節）
         var thumb = new GameObject("Thumb");
-        thumb.transform.SetParent(hand.root, false);
+        thumb.transform.SetParent(H, false);
         thumb.transform.localPosition = new Vector3(0.045f * side, -0.005f, 0.015f);
         thumb.transform.localRotation = Quaternion.Euler(0f, 40f * side, 0f);
         AddJointBall(thumb.transform, 0.0115f, darkSteel);
