@@ -55,6 +55,8 @@ namespace ReLynestra.Audio
         public static void PlayIaido() => Instance?.Play(Instance.iaidoClip, 1f);
         public static void PlayDeath() => Instance?.Play(Instance.deathClip, 0.7f);
         public static void PlaySkill() => Instance?.Play(Instance.skillClip, 0.8f);
+        public static void PlayGuard() => Instance?.Play(Instance.guardClip, 0.9f);
+        public static void PlayParry() => Instance?.Play(Instance.parryClip, 1f);
         public static void PlayUlt() => Instance?.Play(Instance.ultClip, 1f);
 
         private AudioClip ultChargeClip;
