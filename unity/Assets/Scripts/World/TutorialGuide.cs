@@ -86,7 +86,7 @@ namespace ReLynestra.World
             var panel = new GameObject("Panel");
             panel.transform.SetParent(canvasGo.transform);
             var img = panel.AddComponent<Image>();
-            img.color = new Color(0.05f, 0.08f, 0.14f, 0.85f);
+            img.color = new Color(0f, 0f, 0f, 0f); // 板は出さない（文字だけ）
             panel.GetComponent<RectTransform>().sizeDelta = new Vector2(460, 130);
             var textGo = new GameObject("Text");
             textGo.transform.SetParent(panel.transform);
@@ -95,6 +95,9 @@ namespace ReLynestra.World
             boardText.fontSize = 30;
             boardText.alignment = TextAnchor.MiddleCenter;
             boardText.color = Color.white;
+            var shadow = textGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            shadow.effectDistance = new Vector2(2f, -2f);
             textGo.GetComponent<RectTransform>().sizeDelta = new Vector2(440, 120);
             boardText.text = Lines[0];
         }
