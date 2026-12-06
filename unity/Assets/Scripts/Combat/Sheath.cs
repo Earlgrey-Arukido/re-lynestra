@@ -76,6 +76,9 @@ namespace ReLynestra.Combat
             if (cam == null) return;
             foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
             {
+                // 刀を持っている手では鞘を掴まない
+                if (katana != null && katana.IsHeld && node == katana.HeldNode)
+                    continue;
                 var device = InputDevices.GetDeviceAtXRNode(node);
                 if (!device.isValid) continue;
                 if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
@@ -88,11 +91,10 @@ namespace ReLynestra.Combat
                 // 手の位置はXR Origin（カメラの親）基準でワールド化する
                 var rig = cam.transform.parent != null ? cam.transform.parent : transform;
                 var world = rig.TransformPoint(local);
+                // 掴めるのは金色の帯の部分だけ
                 var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
-                float dist = Mathf.Min(
-                    Vector3.Distance(world, bandWorld),
-                    Vector3.Distance(world, sheathObj.position));
-                if (grip && dist < 0.50f)
+                float dist = Vector3.Distance(world, bandWorld);
+                if (grip && dist < 0.30f)
                 {
                     grabbingSheath = true;
                     grabbingNode = node;
@@ -103,8 +105,13 @@ namespace ReLynestra.Combat
                     grabOffset.y = Mathf.Clamp(grabOffset.y, -0.25f, 0.35f);
                     if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
                     {
-                        var handWorld = rig.rotation * rot;
-                        grabYaw = handWorld.eulerAngles.y - cam.transform.eulerAngles.y;
+                        var handFwd = rig.rotation * rot * Vector3.forward;
+                        handFwd.y = 0;
+                        if (handFwd.sqrMagnitude > 0.001f)
+                        {
+                            handFwd.Normalize();
+                            grabYaw = Vector3.SignedAngle(forward, handFwd, Vector3.up);
+                        }
                     }
                 }
                 else if (grabbingSheath && node == grabbingNode && !grip)
@@ -157,8 +164,10 @@ namespace ReLynestra.Combat
 
             if (IsSheathed)
             {
-                // 刀を鞘に固定（刃側から入るよう180度反転：柄が外側）
-                katana.transform.position = sheathObj.position;
+                // 刀を鞘に固定：柄（持ち手）が鞘口に来るよう口元に配置し、
+                // 刃は鞘の中方向（180度反転）
+                katana.transform.position =
+                    sheathObj.TransformPoint(new Vector3(0, 0, 0.40f));
                 katana.transform.rotation = sheathObj.rotation *
                     Quaternion.Euler(0, 180f, 0);
                 // 居合チャージは青色（通常攻撃チャージと色で区別）
