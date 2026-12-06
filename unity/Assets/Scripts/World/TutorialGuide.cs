@@ -53,6 +53,7 @@ public class TutorialGuide : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        if (FindObjectOfType<TutorialGuide>() != null) return;
         var go = new GameObject("TutorialGuide");
         go.AddComponent<TutorialGuide>();
     }
@@ -208,6 +209,7 @@ public class TutorialGuide : MonoBehaviour
     {
         var cam = Camera.main;
         if (cam == null) return;
+        if (navi == null || dialogueCanvas == null) return;
         Transform camT = cam.transform;
 
         // オルタナは視界の右前をふわふわ飛ぶ
