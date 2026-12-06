@@ -187,6 +187,7 @@ namespace ReLynestra.Combat
             if (IsSheathed && held && !wasHeld)
             {
                 IsSheathed = false;
+                katana.SetBladeVisible(true);
                 if (locomotion != null) locomotion.moveSpeed = 2.6f;
                 if (Time.time - sheathedSince >= 3f)
                     iaidoUntil = Time.time + 1.4f;
@@ -201,10 +202,11 @@ namespace ReLynestra.Combat
 
             if (IsSheathed)
             {
-                // 柄は鞘口のすぐ外、刃は鞘の中方向
-                Vector3 bladeDir = (-sheathObj.forward + Vector3.down * 0.18f).normalized;
-                katana.transform.position = SheathMouth + sheathObj.forward * 0.16f;
-                katana.transform.rotation = Quaternion.LookRotation(bladeDir, Vector3.up);
+                // 柄は鞘口のすぐ外、刃は鞘と完全に同軸（貫通・隙間防止に刃は非表示）
+                katana.transform.position = SheathMouth + sheathObj.forward * 0.06f;
+                katana.transform.rotation = sheathObj.rotation *
+                    Quaternion.Euler(0, 180f, 0);
+                katana.SetBladeVisible(false);
                 // 居合チャージは青色で表示
                 float charge = IaidoChargeRatio;
                 var mat = bandRenderer.material;

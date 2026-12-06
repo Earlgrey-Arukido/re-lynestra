@@ -135,6 +135,17 @@ namespace ReLynestra.Combat
             }
         }
 
+        /// <summary>納刀中は刃を隠す（鞘と軸がずれても貫通して見えない）</summary>
+        public void SetBladeVisible(bool visible)
+        {
+            foreach (var partName in new[] { "Blade", "Edge" })
+            {
+                var part = transform.Find(partName);
+                if (part != null && part.TryGetComponent<Renderer>(out var r))
+                    r.enabled = visible;
+            }
+        }
+
         /// <summary>鞘側から抜刀させるための強制掴み</summary>
         public bool ForceGrab(XRNode node)
         {
