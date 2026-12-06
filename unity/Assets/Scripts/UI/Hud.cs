@@ -131,6 +131,18 @@ namespace ReLynestra.UI
                 0.026f, Color.white);
         }
 
+        private static void SetBarV(Transform fill, float ratio, float maxLen)
+        {
+            ratio = Mathf.Clamp01(ratio);
+            var scale = fill.localScale;
+            scale.y = Mathf.Max(0.001f, maxLen * ratio);
+            fill.localScale = scale;
+            var pos = fill.localPosition;
+            pos.y = (fill.name.Contains("Iaido") ? -0.12f : 0.10f)
+                    - maxLen * (1f - ratio) * 0.5f;
+            fill.localPosition = pos;
+        }
+
         private static void SetBar(Transform fill, float ratio, float fullWidth)
         {
             ratio = Mathf.Clamp01(ratio);
