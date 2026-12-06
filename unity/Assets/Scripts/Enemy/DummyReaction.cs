@@ -10,7 +10,7 @@ namespace ReLynestra.Enemy
     /// </summary>
     public class DummyReaction : MonoBehaviour
     {
-        private Transform visual;
+        public Transform visual;
         private Quaternion baseRot;
         private Vector3 basePos;
         private Renderer[] renderers;
@@ -24,14 +24,7 @@ namespace ReLynestra.Enemy
             var self = GetComponent<EnemyBase>();
             if (self != null) self.OnDamaged += OnHit;
 
-            // 一番近いプロトタイプの藁ダミー（TargetDummy*）を自分の見た目にする
-            float best = 1.2f;
-            foreach (var go in FindObjectsOfType<GameObject>())
-            {
-                if (!go.name.StartsWith("TargetDummy")) continue;
-                float d = Vector3.Distance(go.transform.position, transform.position);
-                if (d < best) { best = d; visual = go.transform; }
-            }
+            Debug.Log($"[Dummy] reaction start anchor={transform.position} visual={(visual != null ? visual.name : "NULL")}");
             if (visual != null)
             {
                 baseRot = visual.localRotation;
@@ -47,6 +40,7 @@ namespace ReLynestra.Enemy
 
         private void OnHit(float amount)
         {
+            Debug.Log($"[Dummy] hit amount={amount:F0} visual={(visual != null ? visual.name : "NULL")} tiltVel->{tiltVel + Mathf.Clamp(amount * 3.5f, 35f, 130f):F0}");
             // プレイヤーから離れる向きに倒れ込む
             var cam = Camera.main;
             Vector3 from = cam != null ? cam.transform.position : transform.position - Vector3.forward;

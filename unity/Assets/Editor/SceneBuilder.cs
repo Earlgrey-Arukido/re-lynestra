@@ -91,7 +91,12 @@ namespace ReLynestra.EditorTools
             var protoPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/PrototypeTutorial.prefab");
             if (protoPrefab != null)
-                PrefabUtility.InstantiatePrefab(protoPrefab);
+            {
+                var protoInstance = (GameObject)PrefabUtility.InstantiatePrefab(protoPrefab);
+                // ダミー部品をピボットへ付け替えるため、Prefabインスタンスを展開する
+                PrefabUtility.UnpackPrefabInstance(protoInstance,
+                    PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            }
             KatanaObject.Build(new Vector3(0f, 1.32f, -14.3f), Quaternion.Euler(0f, 90f, 0f));
             var combat = new GameObject("CombatHitSystem");
             combat.AddComponent<CombatHitSystem>();
@@ -120,7 +125,39 @@ namespace ReLynestra.EditorTools
                 rogue.Init(false);
                 rogue.SetPassive(100000f);
                 anchor.AddComponent<TargetDummy>();
-                anchor.AddComponent<DummyReaction>();
+                var reaction = anchor.AddComponent<DummyReaction>();
+                // ダミーは部品がバラバラの兄弟オブジェクトなので、土台位置に
+                // ピボットを作り、近くの部品を全部その下に集めて一体で傾けられるようにする
+                var tutorialRoot = GameObject.Find("PrototypeTutorial");
+                var pivot = new GameObject("DummyVisual");
+                pivot.transform.position = pos;
+                int moved = 0;
+                if (tutorialRoot != null)
+                {
+                    var parts = new System.Collections.Generic.List<Transform>();
+                    foreach (var t in tutorialRoot.GetComponentsInChildren<Transform>(true))
+                    {
+                        var r = t.GetComponent<Renderer>();
+                        if (r == null) continue;
+                        Bounds b = r.bounds;
+                        if (b.size.x > 2.5f || b.size.y > 2.5f || b.size.z > 2.5f) continue;
+                        float d = Vector3.Distance(
+                            new Vector3(b.center.x, 0f, b.center.z),
+                            new Vector3(pos.x, 0f, pos.z));
+                        if (d < 0.85f) parts.Add(t);
+                    }
+                    foreach (var t in parts)
+                    {
+                        bool nested = false;
+                        foreach (var o in parts)
+                            if (o != t && t.IsChildOf(o)) { nested = true; break; }
+                        if (nested) continue;
+                        t.SetParent(pivot.transform, true);
+                        moved++;
+                    }
+                }
+                reaction.visual = pivot.transform;
+                Debug.Log($"[Build] dummy pivot for anchor {pos}: moved={moved}");
             }
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
