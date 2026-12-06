@@ -33,87 +33,9 @@ public class AvatarPlaceholder : MonoBehaviour
         headObj = MakePrimitive(PrimitiveType.Sphere, "AvatarHead", white, 0.2f);
         torsoObj = MakePrimitive(PrimitiveType.Cylinder, "AvatarTorso", blue, 1f);
         torsoObj.localScale = new Vector3(0.3f, 0.2f, 0.19f);
-        leftGauntlet = BuildGauntlet("GauntletL", true);
-        rightGauntlet = BuildGauntlet("GauntletR", false);
+        // 手はRe側のHandGlovesが担当（ここは頭と胴だけ）
     }
 
-    private GauntletHand BuildGauntlet(string name, bool isLeft)
-    {
-        Material blackMetal = MakeMaterial(new Color(0.13f, 0.13f, 0.16f));
-        blackMetal.SetFloat("_Metallic", 0.75f);
-        blackMetal.SetFloat("_Glossiness", 0.55f);
-        Material crimson = MakeMaterial(new Color(0.55f, 0.07f, 0.12f));
-        Material gold = MakeMaterial(new Color(0.8f, 0.62f, 0.28f));
-        gold.SetFloat("_Metallic", 0.9f);
-        gold.SetFloat("_Glossiness", 0.7f);
-
-        var hand = new GauntletHand();
-        var root = new GameObject(name);
-        hand.root = root.transform;
-        float side = isLeft ? 1f : -1f;
-
-        // 手のひら＋甲プレート＋カフ
-        AddBox(hand.root, "Palm", Vector3.zero, new Vector3(0.085f, 0.035f, 0.1f), blackMetal);
-        AddBox(hand.root, "KnucklePlate", new Vector3(0f, 0.022f, 0.03f),
-            new Vector3(0.09f, 0.018f, 0.05f), blackMetal);
-        AddBox(hand.root, "CrimsonTrim", new Vector3(0f, 0.032f, 0.03f),
-            new Vector3(0.092f, 0.006f, 0.012f), crimson);
-        var cuff = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        cuff.name = "Cuff";
-        Destroy(cuff.GetComponent<Collider>());
-        cuff.transform.SetParent(hand.root, false);
-        cuff.transform.localPosition = new Vector3(0f, 0f, -0.085f);
-        cuff.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        cuff.transform.localScale = new Vector3(0.105f, 0.045f, 0.105f);
-        cuff.GetComponent<Renderer>().material = blackMetal;
-        var cuffTrim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        cuffTrim.name = "CuffTrim";
-        Destroy(cuffTrim.GetComponent<Collider>());
-        cuffTrim.transform.SetParent(hand.root, false);
-        cuffTrim.transform.localPosition = new Vector3(0f, 0f, -0.115f);
-        cuffTrim.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        cuffTrim.transform.localScale = new Vector3(0.11f, 0.012f, 0.11f);
-        cuffTrim.GetComponent<Renderer>().material = gold;
-
-        // 指4本（2関節）
-        float[] fingerX = { -0.033f, -0.011f, 0.011f, 0.033f };
-        float[] fingerLen = { 0.042f, 0.048f, 0.045f, 0.036f };
-        for (int i = 0; i < 4; i++)
-        {
-            var baseJoint = new GameObject("Finger" + i);
-            baseJoint.transform.SetParent(hand.root, false);
-            baseJoint.transform.localPosition = new Vector3(fingerX[i] * side, 0f, 0.05f);
-            AddBox(baseJoint.transform, "Seg1", new Vector3(0f, 0f, fingerLen[i] / 2f),
-                new Vector3(0.018f, 0.02f, fingerLen[i]), blackMetal);
-            var tipJoint = new GameObject("FingerTip" + i);
-            tipJoint.transform.SetParent(baseJoint.transform, false);
-            tipJoint.transform.localPosition = new Vector3(0f, 0f, fingerLen[i]);
-            AddBox(tipJoint.transform, "Seg2", new Vector3(0f, 0f, fingerLen[i] * 0.35f),
-                new Vector3(0.016f, 0.018f, fingerLen[i] * 0.7f), blackMetal);
-            // 爪（金）
-            AddBox(tipJoint.transform, "Claw", new Vector3(0f, 0.004f, fingerLen[i] * 0.78f),
-                new Vector3(0.014f, 0.008f, 0.018f), gold);
-            hand.fingerBases.Add(baseJoint.transform);
-            hand.fingerTips.Add(tipJoint.transform);
-        }
-
-        // 親指
-        var thumb = new GameObject("Thumb");
-        thumb.transform.SetParent(hand.root, false);
-        thumb.transform.localPosition = new Vector3(0.045f * side, -0.005f, 0.015f);
-        thumb.transform.localRotation = Quaternion.Euler(0f, 40f * side, 0f);
-        AddBox(thumb.transform, "ThumbSeg1", new Vector3(0f, 0f, 0.02f),
-            new Vector3(0.02f, 0.022f, 0.04f), blackMetal);
-        var thumbTip = new GameObject("ThumbTip");
-        thumbTip.transform.SetParent(thumb.transform, false);
-        thumbTip.transform.localPosition = new Vector3(0f, 0f, 0.04f);
-        AddBox(thumbTip.transform, "ThumbSeg2", new Vector3(0f, 0f, 0.014f),
-            new Vector3(0.018f, 0.02f, 0.028f), blackMetal);
-        hand.thumbBase = thumb.transform;
-        hand.thumbTip = thumbTip.transform;
-
-        return hand;
-    }
 
     private void LateUpdate()
     {
@@ -126,9 +48,6 @@ public class AvatarPlaceholder : MonoBehaviour
                 cam.cullingMask &= ~(1 << 30);
             }
         }
-        UpdateHand(leftGauntlet, XRNode.LeftHand);
-        UpdateHand(rightGauntlet, XRNode.RightHand);
-
         if (cameraTransform == null) return;
         Vector3 headPos = cameraTransform.position;
         Quaternion headRot = cameraTransform.rotation;
@@ -143,34 +62,6 @@ public class AvatarPlaceholder : MonoBehaviour
         torsoObj.rotation = Quaternion.LookRotation(forward, Vector3.up);
     }
 
-    private void UpdateHand(GauntletHand hand, XRNode node)
-    {
-        if (hand == null) return;
-        if (!TryGetHandPose(node, out Vector3 pos, out Quaternion rot)) return;
-        float roll = node == XRNode.LeftHand ? 90f : -90f;
-        hand.root.rotation = rot * Quaternion.Euler(90f, 0f, roll);
-        hand.root.position = pos - hand.root.forward * 0.07f;
-
-        InputDevice device = InputDevices.GetDeviceAtXRNode(node);
-        float grip = 0f, trigger = 0f;
-        if (device.isValid)
-        {
-            device.TryGetFeatureValue(CommonUsages.grip, out grip);
-            device.TryGetFeatureValue(CommonUsages.trigger, out trigger);
-        }
-        hand.curl = Mathf.Lerp(hand.curl, grip, Time.deltaTime * 18f);
-        hand.indexCurl = Mathf.Lerp(hand.indexCurl, Mathf.Max(trigger, grip), Time.deltaTime * 18f);
-
-        for (int i = 0; i < hand.fingerBases.Count; i++)
-        {
-            float c = i == 0 ? hand.indexCurl : hand.curl;
-            hand.fingerBases[i].localRotation = Quaternion.Euler(c * 75f, 0f, 0f);
-            hand.fingerTips[i].localRotation = Quaternion.Euler(c * 85f, 0f, 0f);
-        }
-        float side = node == XRNode.LeftHand ? 1f : -1f;
-        hand.thumbBase.localRotation = Quaternion.Euler(hand.curl * 35f, 40f * side - hand.curl * 25f * side, 0f);
-        hand.thumbTip.localRotation = Quaternion.Euler(hand.curl * 55f, 0f, 0f);
-    }
 
 
     private Transform hairObj;
