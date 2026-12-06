@@ -65,6 +65,13 @@ namespace ReLynestra.Enemy
             Hp = hp;
         }
 
+        /// <summary>訓練ダミー用：満タンにして復活</summary>
+        public void Revive()
+        {
+            Hp = MaxHp;
+            SetState(EnemyState.Idle);
+        }
+
         /// <summary>Dungeon Scaling：リーダーレベルと人数で強化</summary>
         public void ApplyScaling(int leaderLevel, int partySize)
         {

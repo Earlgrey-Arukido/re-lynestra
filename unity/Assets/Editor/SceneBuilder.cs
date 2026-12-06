@@ -123,7 +123,7 @@ namespace ReLynestra.EditorTools
                 anchor.transform.position = pos;
                 var rogue = anchor.AddComponent<WretchedRogue>();
                 rogue.Init(false);
-                rogue.SetPassive(100000f);
+                rogue.SetPassive(1000f);
                 anchor.AddComponent<TargetDummy>();
                 var reaction = anchor.AddComponent<DummyReaction>();
                 // ダミーは部品がバラバラの兄弟オブジェクトなので、土台位置に
