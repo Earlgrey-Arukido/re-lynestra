@@ -91,7 +91,7 @@ namespace ReLynestra.Combat
             tm.fontSize = 96;
             tm.characterSize = 0.09f;
             tm.anchor = TextAnchor.MiddleCenter;
-            tm.color = damage >= 50f ? new Color(1f, 0.35f, 0.25f) : Color.white;
+            tm.color = new Color(1f, 0.15f, 0.10f); // 本家は赤字で統一
             var font = Resources.Load<Font>("GameFont");
             if (font != null)
             {

@@ -138,14 +138,16 @@ namespace ReLynestra.Combat
                 {
                     swingCooldown = 0.35f;
                     Audio.AudioManager.PlaySwing();
-                    var mid = transform.position + transform.forward * 0.45f;
                     bool iaido = Sheath.Instance != null && Sheath.Instance.IaidoArmed;
-                    Effects.SlashEffects.SpawnSlash(mid,
-                        Tip.position - lastTipWorld,
-                        iaido ? new Color(0.55f, 0.8f, 1f, 0.9f)
-                               : new Color(1f, 1f, 1f, 0.85f),
-                        iaido ? 1.5f : 1f);
-                    if (iaido) Audio.AudioManager.PlayIaido();
+                    if (iaido)
+                    {
+                        // 抜刀斬りだけ大きめの水色の弧（本家で未確認のため独自演出）
+                        var mid = transform.position + transform.forward * 0.45f;
+                        Effects.SlashEffects.SpawnSlash(mid,
+                            Tip.position - lastTipWorld,
+                            new Color(0.55f, 0.8f, 1f, 0.9f), 1.5f);
+                        Audio.AudioManager.PlayIaido();
+                    }
                 }
             }
         }

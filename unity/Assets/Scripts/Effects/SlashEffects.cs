@@ -65,6 +65,38 @@ namespace ReLynestra.Effects
             }
         }
 
+        // 紫の大爆発：火花＋閃光＋数秒残る残滓
+        public static void SpawnExplosion(Vector3 position, Color color)
+        {
+            SpawnSparks(position + Vector3.up * 0.5f, color, 22);
+            SpawnSparks(position + Vector3.up * 0.5f,
+                new Color(1f, 0.35f, 0.3f), 8);
+            var flash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            flash.name = "ExplosionFlash";
+            Object.Destroy(flash.GetComponent<Collider>());
+            flash.transform.position = position + Vector3.up * 0.6f;
+            flash.transform.localScale = Vector3.one * 2.6f;
+            var mat = new Material(Shader.Find("Sprites/Default"));
+            mat.color = new Color(color.r, color.g, color.b, 0.55f);
+            flash.GetComponent<Renderer>().material = mat;
+            flash.AddComponent<SlashFade>().Init(1.6f, 0.4f);
+            for (int i = 0; i < 5; i++)
+            {
+                var blob = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                blob.name = "ExplosionResidue";
+                Object.Destroy(blob.GetComponent<Collider>());
+                blob.transform.position = position
+                    + Random.insideUnitSphere * 1.2f + Vector3.up * 0.4f;
+                blob.transform.localScale = Vector3.one * Random.Range(0.25f, 0.5f);
+                var bm = new Material(Shader.Find("Standard"));
+                bm.color = color;
+                bm.EnableKeyword("_EMISSION");
+                bm.SetColor("_EmissionColor", color * 1.6f);
+                blob.GetComponent<Renderer>().material = bm;
+                Object.Destroy(blob, Random.Range(2f, 3.5f));
+            }
+        }
+
         public static void SpawnPillar(Vector3 position, Color color, float radius, float height)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

@@ -83,11 +83,12 @@ namespace ReLynestra.Combat
                     Audio.AudioManager.PlaySkill();
                     SpawnWave(katana.transform.position, forward);
                     break;
-                case 2: // Storm Piercer: 前方突進＋貫通斬り
+                case 2: // Storm Piercer: 前方突進＋貫通斬り（本家は紫の大爆発＋残滓）
                     cooldowns[2] = Time.time + 10f;
                     Audio.AudioManager.PlaySkill();
                     DamageInLine(origin, forward, 6f, 1.2f, 70f);
-                    SlashEffect(origin + forward * 3f, new Color(0.55f, 0.85f, 1f), 2f);
+                    Effects.SlashEffects.SpawnExplosion(origin + forward * 3f,
+                        new Color(0.62f, 0.2f, 0.95f));
                     break;
                 case 3: // Judgement Cut End: ULTIMATE
                     if (UltGauge < 100f) return;
