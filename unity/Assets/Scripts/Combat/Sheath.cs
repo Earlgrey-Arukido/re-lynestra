@@ -28,6 +28,10 @@ namespace ReLynestra.Combat
         private bool grabbingSheath;
         private XRNode grabbingNode;
         private int gripReleaseFrames;
+        private Vector3 grabStartHandPos;
+        private Vector3 grabStartOffset;
+        private float grabStartHandAngle;
+        private float grabStartYaw;
         private float iaidoUntil = -99f;
         private bool wasHeld;
 
@@ -70,16 +74,18 @@ namespace ReLynestra.Combat
             DestroyImmediate(band.GetComponent<Collider>());
         }
 
-        // 金色の帯をグリップで掴んでいる間、手に追従して鞘を動かせる
+        // 金色の帯を掴むと、その瞬間の相対位置・角度を保ったまま手に追従する
         private void UpdateSheathGrab(Vector3 forward, Vector3 right)
         {
             var cam = Camera.main;
             if (cam == null) return;
+            var rig = cam.transform.parent != null ? cam.transform.parent : transform;
+            var hipBase = new Vector3(cam.transform.position.x, 0.95f,
+                                      cam.transform.position.z)
+                          - right * 0.28f - forward * 0.05f;
+
             foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
             {
-                // 刀を持っている手では鞘を掴まない
-                if (katana != null && katana.IsHeld && node == katana.HeldNode)
-                    continue;
                 var device = InputDevices.GetDeviceAtXRNode(node);
                 if (!device.isValid) continue;
                 if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
@@ -89,41 +95,46 @@ namespace ReLynestra.Combat
                     grip = gb;
                 if (!grip && device.TryGetFeatureValue(CommonUsages.grip, out float gv))
                     grip = gv > 0.5f;
-                // 手の位置はXR Origin（カメラの親）基準でワールド化する
-                var rig = cam.transform.parent != null ? cam.transform.parent : transform;
                 var world = rig.TransformPoint(local);
-                // 掴めるのは金色の帯の部分だけ
-                var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
-                float dist = Vector3.Distance(world, bandWorld);
-                if (grip && dist < 0.30f)
+                float handAngle = 0f;
+                if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
                 {
-                    grabbingSheath = true;
-                    grabbingNode = node;
-                    // 手の腰まわり位置をそのまま鞘のオフセットにする
-                    var hipNow = new Vector3(cam.transform.position.x, 0.95f,
-                        cam.transform.position.z);
-                    grabOffset = world - (hipNow - right * 0.28f - forward * 0.05f);
-                    grabOffset.y = Mathf.Clamp(grabOffset.y, -0.40f, 0.50f);
-                    if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
-                    {
-                        var handFwd = rig.rotation * rot * Vector3.forward;
-                        handFwd.y = 0;
-                        if (handFwd.sqrMagnitude > 0.001f)
-                        {
-                            handFwd.Normalize();
-                            grabYaw = Vector3.SignedAngle(forward, handFwd, Vector3.up);
-                        }
-                    }
+                    var hf = rig.rotation * rot * Vector3.forward;
+                    hf.y = 0;
+                    if (hf.sqrMagnitude > 0.001f)
+                        handAngle = Mathf.Atan2(hf.x, hf.z) * Mathf.Rad2Deg;
                 }
-                else if (grabbingSheath && node == grabbingNode)
+
+                if (grabbingSheath && node == grabbingNode)
                 {
-                    // 掴んでいる間は距離を見ない。離し判定は3フレーム連続で確定
                     if (!grip)
                     {
                         gripReleaseFrames++;
                         if (gripReleaseFrames >= 3) grabbingSheath = false;
+                        continue;
                     }
-                    else gripReleaseFrames = 0;
+                    gripReleaseFrames = 0;
+                    // 掴んだ瞬間からの手の移動量・回転量だけを鞘へ反映（吸着しない）
+                    grabOffset = grabStartOffset + (world - grabStartHandPos);
+                    grabOffset.y = Mathf.Clamp(grabOffset.y, -0.40f, 0.50f);
+                    grabYaw = grabStartYaw +
+                        Mathf.DeltaAngle(grabStartHandAngle, handAngle);
+                    continue;
+                }
+
+                // 掴み開始は金帯の近く＋刀を持っていない手だけ
+                if (katana != null && katana.IsHeld && node == katana.HeldNode)
+                    continue;
+                var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
+                if (grip && Vector3.Distance(world, bandWorld) < 0.30f)
+                {
+                    grabbingSheath = true;
+                    grabbingNode = node;
+                    gripReleaseFrames = 0;
+                    grabStartHandPos = world;
+                    grabStartOffset = grabOffset;
+                    grabStartHandAngle = handAngle;
+                    grabStartYaw = grabYaw;
                 }
             }
         }
