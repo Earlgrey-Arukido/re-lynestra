@@ -24,8 +24,8 @@ namespace ReLynestra.Combat
         public const float BaseDamage = 36f;
         // スイング成立は「手の速さ」で見る（Vivecraftはコントローラーの動き基準）。
         // 刃先は柄から遠い分だけ増幅されるので、刃先10m/sは日常の振りでも届いてしまう。
-        public const float SwingGripSpeed = 3.0f;
-        public const float SwingTipSpeed = 6.0f;
+        public const float SwingGripSpeed = 5.0f;
+        public const float SwingTipSpeed = 8.0f;
         private float lastSwingAt = -99f;
 
         private KatanaObject katana;

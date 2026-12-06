@@ -111,6 +111,7 @@ namespace ReLynestra.EditorTools
             combat.AddComponent<KatanaController>();
             var guideObj = new GameObject("TutorialGuide");
             guideObj.AddComponent<TutorialGuide>();
+            ReLynestra.World.TrainingPortals.Build();
             foreach (var pos in new[]
                      {
                          new Vector3(0f, 0f, -3.5f),

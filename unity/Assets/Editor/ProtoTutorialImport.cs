@@ -193,5 +193,31 @@ namespace ReLynestra.EditorTools
             for (int i = 0; i < src.childCount; i++)
                 CopyRecursive(src.GetChild(i), dst, report, ref copied);
         }
+        [MenuItem("ReLynestra/Diagnose Dummies")]
+        public static void DiagnoseDummies()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var anchor in GameObject.FindObjectsOfType<Transform>())
+            {
+                if (!anchor.name.StartsWith("DummyAnchor")) continue;
+                sb.AppendLine($"ANCHOR {anchor.name} pos={anchor.position}");
+                var eb = anchor.GetComponent<ReLynestra.Enemy.EnemyBase>();
+                if (eb != null) sb.AppendLine($"  HP {eb.Hp}/{eb.MaxHp}");
+                var dr = anchor.GetComponent<ReLynestra.Enemy.DummyReaction>();
+                var vis = dr != null ? dr.visual : null;
+                sb.AppendLine($"  visual={(vis != null ? vis.name + " pos=" + vis.position : "NULL")}");
+                if (vis != null)
+                {
+                    foreach (var r in vis.GetComponentsInChildren<Renderer>(true))
+                    {
+                        var b = r.bounds;
+                        sb.AppendLine($"    part {r.gameObject.name} center={b.center} size={b.size}");
+                    }
+                }
+            }
+            System.IO.File.WriteAllText("Assets/diag-dummies.txt", sb.ToString());
+            Debug.Log("[DiagDummies] written");
+        }
+
     }
 }
