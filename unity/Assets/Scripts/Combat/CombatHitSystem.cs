@@ -29,8 +29,8 @@ namespace ReLynestra.Combat
         {
             ChargeRatio = Mathf.Clamp01((Time.time - lastSwingAt) / ChargeTime);
             if (katana == null || !katana.IsHeld) return;
-            // 切っ先速度4m/s以下では通常攻撃は発生しない
-            if (katana.TipSpeed <= 4f) return;
+            // 切っ先速度7m/s以下では通常攻撃は発生しない（しっかり振る必要がある）
+            if (katana.TipSpeed <= 7f) return;
             if (katana.TipSpeed < katana.minSwingSpeed) return;
 
             Vector3 a = katana.transform.position;
