@@ -59,12 +59,9 @@ namespace ReLynestra.EditorTools
                 katana.transform.rotation * Quaternion.Euler(15f, -90f, 0f), 0.55f);
             var sb = new System.Text.StringBuilder();
             sb.AppendLine($"Katana pos={katana.transform.position} rot={katana.transform.eulerAngles}");
-            foreach (var r in blade.GetComponentsInChildren<Renderer>(true))
+            foreach (var r in katana.GetComponentsInChildren<Renderer>(true))
             {
-                var mf = r.GetComponent<MeshFilter>();
-                sb.AppendLine($"{r.gameObject.name} enabled={r.enabled} active={r.gameObject.activeInHierarchy} " +
-                    $"mesh={(mf != null && mf.sharedMesh != null ? mf.sharedMesh.vertexCount + "v bounds=" + mf.sharedMesh.bounds : "none")} " +
-                    $"worldPos={r.transform.position} scale={r.transform.lossyScale}");
+                sb.AppendLine($"{r.gameObject.name} en={r.enabled} wb={r.bounds}");
             }
             System.IO.File.WriteAllText("Assets/diag.txt", sb.ToString());
         }

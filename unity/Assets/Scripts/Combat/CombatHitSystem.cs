@@ -5,9 +5,13 @@ using ReLynestra.Enemy;
 namespace ReLynestra.Combat
 {
     /// <summary>
-    /// 斬撃判定：刀の刃（柄〜刃先の線分）と敵の距離で当てる。
-    /// ダメージ = 振り速度 × 8（上限90、本家刀約40/ヒット・敵HP約350に合わせた）、最低速度2.5m/s。敵ごとに0.35秒クールダウン。
-    /// ダメージ数字を表示する。
+    /// 斬撃判定（作り直し版）：
+    /// ・刃の線分（柄→刃先）の前フレーム→現フレームの掃引と、敵の体の線分
+    ///   （足元+0.25〜+1.65）との最短距離で当てる。速い振りでもすり抜けない。
+    /// ・接触点の速度（柄〜刃先で補間）が2.5m/s以上、かつ柄の速度が1.0m/s以上
+    ///   （＝腕ごと振っている）の時だけヒット。手首だけの動きは柄がほぼ止まるので当たらない。
+    /// ・1回の振りにつき敵ごとに1ヒット（振りの判定は刃先速度のヒステリシス）。
+    /// ダメージ = 刃先速度×3.2（上限45）×チャージ（0.6秒）×居合倍率。
     /// </summary>
     public class CombatHitSystem : MonoBehaviour
     {
@@ -17,12 +21,14 @@ namespace ReLynestra.Combat
         private float lastSwingAt = -99f;
 
         private KatanaObject katana;
+        private Vector3 prevGrip, prevTip;
+        private bool prevInit;
+        private bool swinging;
+        private int swingId;
+        private readonly Dictionary<EnemyBase, int> lastHitSwing =
+            new Dictionary<EnemyBase, int>();
         private readonly Dictionary<EnemyBase, float> hitCooldowns =
             new Dictionary<EnemyBase, float>();
-        private readonly HashSet<EnemyBase> insideBlade = new HashSet<EnemyBase>();
-        private float swingTravel;
-        private Vector3 lastGripLocal;
-        private bool gripInit;
 
         private void Start()
         {
@@ -32,69 +38,86 @@ namespace ReLynestra.Combat
         private void Update()
         {
             ChargeRatio = Mathf.Clamp01((Time.time - lastSwingAt) / ChargeTime);
-            if (katana == null || !katana.IsHeld) { gripInit = false; return; }
-            // しっかり振った時だけ当てる：刃先ではなく「握りの移動量」で判定する。
-            // 手首だけ回す動きは刃先が大きく動いても握りはほぼ動かないので当たらない。
-            // 腕ごと振れば握りが0.22m動くので即発生（遅延なし）。
-            var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
-            Vector3 gripLocal = origin != null
-                ? origin.transform.InverseTransformPoint(katana.transform.position)
-                : katana.transform.position;
-            if (!gripInit) { lastGripLocal = gripLocal; gripInit = true; }
-            float gripMove = Vector3.Distance(gripLocal, lastGripLocal);
-            lastGripLocal = gripLocal;
-            if (katana.TipSpeed > 4f)
-                swingTravel += gripMove;
-            else if (katana.TipSpeed < 2f)
-                swingTravel = 0f;
-            if (katana.TipSpeed <= 7f || swingTravel < 0.22f) return;
+            if (katana == null || !katana.IsHeld) { prevInit = false; swinging = false; return; }
+            var tipT = katana.transform.Find("Tip");
+            if (tipT == null) return;
+            Vector3 grip = katana.transform.position;
+            Vector3 tip = tipT.position;
+            if (!prevInit) { prevGrip = grip; prevTip = tip; prevInit = true; }
 
-            Vector3 a = katana.transform.position;
-            var tip = katana.transform.Find("Tip");
-            if (tip == null) return;
-            Vector3 b = tip.position;
+            // 振りの開始/終了（刃先速度：3.0で開始、1.8で終了）
+            if (!swinging && katana.TipSpeed > 3.0f) { swinging = true; swingId++; }
+            else if (swinging && katana.TipSpeed < 1.8f) swinging = false;
 
-            foreach (var enemy in FindObjectsOfType<EnemyBase>())
+            if (swinging)
             {
-                if (enemy.State == EnemyState.Dead) continue;
-                if (hitCooldowns.TryGetValue(enemy, out float until) && Time.time < until)
-                    continue;
-
-                Vector3 center = enemy.transform.position + Vector3.up * 1.1f;
-                if (DistancePointSegment(center, a, b) > 0.55f)
+                foreach (var enemy in FindObjectsOfType<EnemyBase>())
                 {
-                    insideBlade.Remove(enemy);
-                    continue;
-                }
-                // 刃が入ったままでは連続ヒットしない（離れて初めて次の1振り）
-                if (insideBlade.Contains(enemy)) continue;
-                insideBlade.Add(enemy);
+                    if (enemy.State == EnemyState.Dead) continue;
+                    if (lastHitSwing.TryGetValue(enemy, out int s) && s == swingId) continue;
+                    if (hitCooldowns.TryGetValue(enemy, out float until) && Time.time < until)
+                        continue;
 
-                // ダメージ式：切っ先速度×3.2（上限45）、チャージで最大-60%
-                // 速さ8m/s→26、10m/s→32、12m/s→38、14m/s以上→45
-                float damage = Mathf.Clamp(katana.TipSpeed * 3.2f, 0f, 45f);
-                damage *= 0.40f + 0.60f * ChargeRatio;
-                lastSwingAt = Time.time;
-                if (Sheath.Instance != null)
-                {
-                    if (Sheath.Instance.DamageMultiplier > 1f)
-                        Sheath.Instance.NotifyIaidoHit();
-                    damage *= Sheath.Instance.DamageMultiplier;
+                    Vector3 e0 = enemy.transform.position + Vector3.up * 0.25f;
+                    Vector3 e1 = enemy.transform.position + Vector3.up * 1.65f;
+                    float tBlade = 0f;
+                    float d = SegmentSegmentDistance(prevGrip, prevTip, e0, e1, out tBlade);
+                    float dNow = SegmentSegmentDistance(grip, tip, e0, e1, out float tNow);
+                    if (dNow < d) { d = dNow; tBlade = tNow; }
+                    d = Mathf.Min(d, SegmentSegmentDistance(prevGrip, grip, e0, e1, out _));
+                    d = Mathf.Min(d, SegmentSegmentDistance(prevTip, tip, e0, e1, out _));
+                    if (d > 0.34f) continue;
+
+                    // 接触点の速度と柄の速度で「腕で振った斬撃」か判定
+                    float contactSpeed = Mathf.Lerp(katana.GripSpeed, katana.TipSpeed,
+                        Mathf.Clamp01(tBlade));
+                    if (contactSpeed < 2.5f || katana.GripSpeed < 1.0f) continue;
+
+                    float damage = Mathf.Clamp(katana.TipSpeed * 3.2f, 0f, 45f);
+                    damage *= 0.40f + 0.60f * ChargeRatio;
+                    lastSwingAt = Time.time;
+                    if (Sheath.Instance != null)
+                    {
+                        if (Sheath.Instance.DamageMultiplier > 1f)
+                            Sheath.Instance.NotifyIaidoHit();
+                        damage *= Sheath.Instance.DamageMultiplier;
+                    }
+                    lastHitSwing[enemy] = swingId;
+                    hitCooldowns[enemy] = Time.time + 0.25f;
+                    enemy.TakeDamage(damage);
+                    KatanaSkills.Instance?.AddUltGauge(damage);
+                    Vector3 center = enemy.transform.position + Vector3.up * 1.1f;
+                    ShowDamageNumber(center + Vector3.up * 0.9f, damage);
+                    Debug.Log($"[Combat] hit {enemy.DisplayName} dmg={damage:F0} speed={katana.TipSpeed:F1} grip={katana.GripSpeed:F1}");
                 }
-                hitCooldowns[enemy] = Time.time + 0.35f;
-                enemy.TakeDamage(damage);
-                KatanaSkills.Instance?.AddUltGauge(damage);
-                ShowDamageNumber(center + Vector3.up * 0.9f, damage);
-                Debug.Log($"[Combat] hit {enemy.DisplayName} dmg={damage:F0} speed={katana.TipSpeed:F1}");
             }
+            prevGrip = grip;
+            prevTip = tip;
         }
 
-        private static float DistancePointSegment(Vector3 p, Vector3 a, Vector3 b)
+        /// <summary>線分同士の最短距離。s には線分ab上の最近点パラメータを返す</summary>
+        private static float SegmentSegmentDistance(
+            Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2, out float s)
         {
-            Vector3 ab = b - a;
-            float t = ab.sqrMagnitude > 0.0001f
-                ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-            return Vector3.Distance(p, a + ab * t);
+            Vector3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
+            float a = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, r);
+            float t;
+            if (a <= 1e-8f && e <= 1e-8f) { s = 0f; return r.magnitude; }
+            if (a <= 1e-8f) { s = 0f; t = Mathf.Clamp01(f / e); }
+            else
+            {
+                float c = Vector3.Dot(d1, r);
+                if (e <= 1e-8f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                else
+                {
+                    float b = Vector3.Dot(d1, d2), denom = a * e - b * b;
+                    s = denom > 1e-8f ? Mathf.Clamp01((b * f - c * e) / denom) : 0f;
+                    t = (b * s + f) / e;
+                    if (t < 0f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                    else if (t > 1f) { t = 1f; s = Mathf.Clamp01((b - c) / a); }
+                }
+            }
+            return Vector3.Distance(p1 + d1 * s, p2 + d2 * t);
         }
 
         public static void ShowDamageNumber(Vector3 pos, float damage)

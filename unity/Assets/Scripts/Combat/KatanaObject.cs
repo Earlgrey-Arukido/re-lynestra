@@ -16,11 +16,13 @@ namespace ReLynestra.Combat
         private Transform heldBy;          // 掴んでいる手（null=置いてある）
         private Vector3 lastTipPos;
         private Vector3 lastTipWorld;
+        private Vector3 lastGripPos;
         private float swingCooldown;
 
         public bool IsHeld => heldBy != null;
         public XRNode HeldNode { get; private set; } = XRNode.RightHand;
         public float TipSpeed { get; private set; }
+        public float GripSpeed { get; private set; }
 
         private Transform Tip => transform.Find("Tip");
 
@@ -78,30 +80,7 @@ namespace ReLynestra.Combat
             bladeGo.AddComponent<MeshFilter>().sharedMesh = bladeMesh;
             bladeGo.AddComponent<MeshRenderer>().material = steel;
 
-            // 刃先の明るい帯（刃の断面の内側に収まる細さ）
-            Part("Edge", PrimitiveType.Cube, new Vector3(0, -0.0228f, 0.40f),
-                new Vector3(0.0011f, 0.0022f, 0.66f), edgeMat, bladeGroup.transform);
-            // 樋は帯状パーツだと棒に見えるので付けない（溝は陰影で表現）
-            // 刃文（波状の明るい帯、両面に小片を並べる）
-            // 刃の断面は刃先に向けて細くなるので、面の実際のxに貼る
-            for (int i = 0; i < 16; i++)
-            {
-                float z = 0.10f + i * 0.038f;
-                float tz = Mathf.Lerp(0.0095f, 0.0065f, (z - 0.06f) / 0.715f);
-                float hh = Mathf.Lerp(0.048f, 0.040f, (z - 0.06f) / 0.715f);
-                float y = -0.10f * hh + Mathf.Sin(i * 1.35f) * 0.0018f;
-                // 断面P1(-0.18h, 0.30t)→P2(0.12h, 0.50t)区間の面のx
-                float frac = Mathf.Clamp01((y / hh + 0.18f) / 0.30f);
-                float xf = (0.30f + 0.20f * frac) * tz;
-                foreach (float sx in new[] { -1f, 1f })
-                {
-                    var h = Part("Hamon", PrimitiveType.Cube,
-                        new Vector3(sx * (xf - 0.0002f), y, z),
-                        new Vector3(0.0007f, 0.005f, 0.034f), hamonMat, bladeGroup.transform);
-                    h.transform.localRotation = Quaternion.Euler(
-                        Mathf.Sin(i * 1.35f + 0.6f) * 18f, 0f, 0f);
-                }
-            }
+            // 棒の切り分け中：刃の装飾パーツ（刃先帯・刃文）は一旦全部外す
             // 鎺（ハバキ）
             var habaki = Part("Habaki", PrimitiveType.Cylinder, new Vector3(0, 0, 0.082f),
                 new Vector3(0.030f, 0.020f, 0.042f), brass, bladeGroup.transform);
@@ -289,6 +268,11 @@ namespace ReLynestra.Combat
                     : Tip.position;
                 TipSpeed = Vector3.Distance(tipNow, lastTipPos) / Mathf.Max(Time.deltaTime, 0.001f);
                 lastTipPos = tipNow;
+                Vector3 gripNow = origin != null
+                    ? origin.transform.InverseTransformPoint(transform.position)
+                    : transform.position;
+                GripSpeed = Vector3.Distance(gripNow, lastGripPos) / Mathf.Max(Time.deltaTime, 0.001f);
+                lastGripPos = gripNow;
                 lastTipWorld = Tip.position;
                 if (IsHeld && TipSpeed > minSwingSpeed && swingCooldown <= 0f)
                 {
