@@ -75,8 +75,8 @@ namespace ReLynestra.World
             }
             // 松明（光源は代表2つ）
             foreach (var (x, z, light) in new[]
-                     { (-6.4f, -42f, true), (6.4f, -50f, true),
-                       (-6.4f, -54f, false), (6.4f, -38f, false) })
+                     { (-5.7f, -42f, true), (5.7f, -50f, true),
+                       (-5.7f, -54f, false), (5.7f, -38f, false) })
             {
                 var flame = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 flame.name = "TorchFlame";
@@ -91,8 +91,8 @@ namespace ReLynestra.World
                     var li = flame.AddComponent<Light>();
                     li.type = LightType.Point;
                     li.color = new Color(1f, 0.6f, 0.25f);
-                    li.intensity = 1.6f;
-                    li.range = 9f;
+                    li.intensity = 1.0f;
+                    li.range = 7f;
                 }
             }
             // 移動マーカー（光の輪）
