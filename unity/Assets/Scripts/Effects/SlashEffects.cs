@@ -50,7 +50,7 @@ namespace ReLynestra.Effects
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.name = "Spark";
-                DestroyImmediate(go.GetComponent<Collider>());
+                Object.Destroy(go.GetComponent<Collider>());
                 go.transform.position = position;
                 go.transform.localScale = Vector3.one * 0.03f;
                 var mat = new Material(Shader.Find("Standard"));
@@ -69,7 +69,7 @@ namespace ReLynestra.Effects
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = "SkillPillar";
-            DestroyImmediate(go.GetComponent<Collider>());
+            Object.Destroy(go.GetComponent<Collider>());
             go.transform.position = position + Vector3.up * height * 0.5f;
             go.transform.localScale = new Vector3(radius * 2f, height, radius * 2f);
             var mat = new Material(Shader.Find("Sprites/Default"));
