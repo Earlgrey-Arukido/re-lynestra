@@ -20,6 +20,8 @@ namespace ReLynestra.Combat
         public float IaidoChargeRatio => IsSheathed
             ? Mathf.Clamp01((Time.time - sheathedSince) / 3f) : 0f;
         public float DamageMultiplier => IaidoArmed ? 1.5f : 1f;
+        public int IaidoHitCount { get; private set; }
+        public void NotifyIaidoHit() => IaidoHitCount++;
         public Vector3 BandPosition => bandObj != null
             ? bandObj.position : transform.position;
 

@@ -75,7 +75,12 @@ namespace ReLynestra.Combat
                 float damage = Mathf.Clamp(katana.TipSpeed * 3.2f, 0f, 45f);
                 damage *= 0.40f + 0.60f * ChargeRatio;
                 lastSwingAt = Time.time;
-                if (Sheath.Instance != null) damage *= Sheath.Instance.DamageMultiplier;
+                if (Sheath.Instance != null)
+                {
+                    if (Sheath.Instance.DamageMultiplier > 1f)
+                        Sheath.Instance.NotifyIaidoHit();
+                    damage *= Sheath.Instance.DamageMultiplier;
+                }
                 hitCooldowns[enemy] = Time.time + 0.35f;
                 enemy.TakeDamage(damage);
                 KatanaSkills.Instance?.AddUltGauge(damage);

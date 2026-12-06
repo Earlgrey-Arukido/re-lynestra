@@ -12,6 +12,8 @@ namespace ReLynestra.Player
     {
         public float moveSpeed = 2.6f;
         public float turnSpeed = 90f;   // 度/秒
+        public bool snapTurn;           // チュートリアルの選択で切替
+        private float snapCooldown;
         public float deadzone = 0.15f;
 
         private CharacterController controller;
@@ -47,11 +49,24 @@ namespace ReLynestra.Player
                 controller.Move(dir * moveSpeed * Time.deltaTime);
             }
 
-            // 右手：スムースターン（頭の真下を軸に回す）
+            // 右手：ターン（頭の真下を軸に回す）。snapTurn時は30度ステップ
+            snapCooldown -= Time.deltaTime;
             if (TryAxis(XRNode.RightHand, out var turn) && Mathf.Abs(turn.x) > deadzone)
             {
                 var pivot = new Vector3(head.position.x, transform.position.y, head.position.z);
-                transform.RotateAround(pivot, Vector3.up, turn.x * turnSpeed * Time.deltaTime);
+                if (snapTurn)
+                {
+                    if (snapCooldown <= 0f)
+                    {
+                        transform.RotateAround(pivot, Vector3.up,
+                            Mathf.Sign(turn.x) * 30f);
+                        snapCooldown = 0.28f;
+                    }
+                }
+                else
+                {
+                    transform.RotateAround(pivot, Vector3.up, turn.x * turnSpeed * Time.deltaTime);
+                }
             }
 
             // 重力と床追従

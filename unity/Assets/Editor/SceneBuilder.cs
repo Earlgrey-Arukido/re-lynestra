@@ -106,8 +106,10 @@ namespace ReLynestra.EditorTools
                 dummyEnemy.SetPassive(100000f);
                 dummyEnemy.name = "TrainingDummy";
             }
-            var guide = new GameObject("TutorialGuide");
-            guide.AddComponent<TutorialGuide>();
+            // プロトタイプ流用TutorialGuideは自前で生成される（Bootstrap）。
+            // 受け口アダプタだけ置く
+            combat.AddComponent<KatanaController>();
+            if (dummy != null) dummy.AddComponent<TargetDummy>();
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
             Debug.Log("[ReLynestra] Main scene built.");
