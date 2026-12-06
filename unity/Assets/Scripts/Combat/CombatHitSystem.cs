@@ -20,7 +20,7 @@ namespace ReLynestra.Combat
         private readonly Dictionary<EnemyBase, float> hitCooldowns =
             new Dictionary<EnemyBase, float>();
         private readonly HashSet<EnemyBase> insideBlade = new HashSet<EnemyBase>();
-        private readonly Queue<float> speedHistory = new Queue<float>();
+        private float swingTravel;
 
         private void Start()
         {
@@ -31,13 +31,13 @@ namespace ReLynestra.Combat
         {
             ChargeRatio = Mathf.Clamp01((Time.time - lastSwingAt) / ChargeTime);
             if (katana == null || !katana.IsHeld) return;
-            // しっかり振った時だけ当てる：一瞬の手首の動き（スパイク）を除外し、
-            // 直近5フレーム中3フレーム以上が7m/s超えの時だけ攻撃発生
-            speedHistory.Enqueue(katana.TipSpeed);
-            while (speedHistory.Count > 5) speedHistory.Dequeue();
-            int fastFrames = 0;
-            foreach (var v in speedHistory) if (v > 7f) fastFrames++;
-            if (katana.TipSpeed <= 7f || fastFrames < 3) return;
+            // しっかり振った時だけ当てる：フレーム数ではなく「振りの移動量」で判定
+            // 手首だけの小さい動きは移動量が稼げない。0.30m分振れたら即発生（遅延なし）
+            if (katana.TipSpeed > 4f)
+                swingTravel += katana.TipSpeed * Time.deltaTime;
+            else if (katana.TipSpeed < 2f)
+                swingTravel = 0f;
+            if (katana.TipSpeed <= 7f || swingTravel < 0.30f) return;
 
             Vector3 a = katana.transform.position;
             var tip = katana.transform.Find("Tip");
