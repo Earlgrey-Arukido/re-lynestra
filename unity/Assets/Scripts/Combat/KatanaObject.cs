@@ -83,17 +83,21 @@ namespace ReLynestra.Combat
                 new Vector3(0.0011f, 0.0022f, 0.66f), edgeMat, bladeGroup.transform);
             // 樋は帯状パーツだと棒に見えるので付けない（溝は陰影で表現）
             // 刃文（波状の明るい帯、両面に小片を並べる）
+            // 刃の断面は刃先に向けて細くなるので、面の実際のxに貼る
             for (int i = 0; i < 16; i++)
             {
                 float z = 0.10f + i * 0.038f;
-                float y = -0.0165f + Mathf.Sin(i * 1.35f) * 0.0022f;
+                float tz = Mathf.Lerp(0.0095f, 0.0065f, (z - 0.06f) / 0.715f);
+                float hh = Mathf.Lerp(0.048f, 0.040f, (z - 0.06f) / 0.715f);
+                float y = -0.10f * hh + Mathf.Sin(i * 1.35f) * 0.0018f;
+                // 断面P1(-0.18h, 0.30t)→P2(0.12h, 0.50t)区間の面のx
+                float frac = Mathf.Clamp01((y / hh + 0.18f) / 0.30f);
+                float xf = (0.30f + 0.20f * frac) * tz;
                 foreach (float sx in new[] { -1f, 1f })
                 {
-                    // 位置に応じて薄くなる刃に追随（はみ出さない）
-                    float tz = Mathf.Lerp(0.0095f, 0.0065f, (z - 0.06f) / 0.715f);
                     var h = Part("Hamon", PrimitiveType.Cube,
-                        new Vector3(sx * (tz * 0.5f - 0.0004f), y, z),
-                        new Vector3(0.0007f, 0.006f, 0.034f), hamonMat, bladeGroup.transform);
+                        new Vector3(sx * (xf - 0.0002f), y, z),
+                        new Vector3(0.0007f, 0.005f, 0.034f), hamonMat, bladeGroup.transform);
                     h.transform.localRotation = Quaternion.Euler(
                         Mathf.Sin(i * 1.35f + 0.6f) * 18f, 0f, 0f);
                 }
