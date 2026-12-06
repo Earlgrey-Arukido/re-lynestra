@@ -122,11 +122,16 @@ namespace ReLynestra.Combat
                 if (!GripPressed(node)) heldBy = null;
             }
 
-            // 刃先速度
+            // 刃先速度：XR Origin基準の相対速度で測る
+            // （歩行や旋回で体ごと動いた分は「振り」に数えない）
             if (Tip != null)
             {
-                TipSpeed = Vector3.Distance(Tip.position, lastTipPos) / Mathf.Max(Time.deltaTime, 0.001f);
-                lastTipPos = Tip.position;
+                var origin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
+                Vector3 tipNow = origin != null
+                    ? origin.transform.InverseTransformPoint(Tip.position)
+                    : Tip.position;
+                TipSpeed = Vector3.Distance(tipNow, lastTipPos) / Mathf.Max(Time.deltaTime, 0.001f);
+                lastTipPos = tipNow;
                 if (IsHeld && TipSpeed > minSwingSpeed && swingCooldown <= 0f)
                 {
                     swingCooldown = 0.35f;
