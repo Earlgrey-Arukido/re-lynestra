@@ -30,6 +30,15 @@ namespace ReLynestra.World
             straw = Mat(new Color(0.76f, 0.64f, 0.38f), 0.1f);
             ironDark = Mat(new Color(0.16f, 0.15f, 0.17f), 0.6f);
             steel = Mat(new Color(0.52f, 0.55f, 0.60f), 0.8f);
+            ProcTextures.ApplyDetail(stone, ProcTextures.Stone());
+            ProcTextures.ApplyDetail(stoneLight, ProcTextures.Stone());
+            ProcTextures.ApplyDetail(wood, ProcTextures.Wood());
+            ProcTextures.ApplyDetail(woodDark, ProcTextures.Wood());
+            ProcTextures.ApplyDetail(clothRed, ProcTextures.Cloth());
+            ProcTextures.ApplyDetail(straw, ProcTextures.Straw());
+            ProcTextures.ApplyDetail(steel, ProcTextures.Brushed(), 1.5f);
+            ProcTextures.ApplyDetail(gold, ProcTextures.Brushed(), 1.5f);
+            ProcTextures.ApplyDetail(ironDark, ProcTextures.Generic());
 
             CarpetBorders();
             foreach (float sx in new[] { -1f, 1f })

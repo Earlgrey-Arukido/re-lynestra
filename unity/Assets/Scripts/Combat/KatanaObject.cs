@@ -57,6 +57,8 @@ namespace ReLynestra.Combat
             }
 
             var steel = Flat(new Color(0.52f, 0.55f, 0.60f), 1.0f, 0.62f);
+            ReLynestra.Effects.ProcTextures.ApplyDetail(steel,
+                ReLynestra.Effects.ProcTextures.Brushed(), 1f);
             steel.SetInt("_Cull", 0); // 両面表示（保険）
             steel.SetTexture("_MetallicGlossMap",
                 ReLynestra.Effects.EnvLighting.MakeSteelRoughness());
@@ -73,6 +75,8 @@ namespace ReLynestra.Combat
             var gold = Flat(new Color(0.88f, 0.68f, 0.26f), 0.9f, 0.75f);
             var ironDark = Flat(new Color(0.16f, 0.15f, 0.17f), 0.8f, 0.45f);
             var wrapMat = Flat(new Color(0.07f, 0.08f, 0.15f), 0.1f, 0.35f);
+            ReLynestra.Effects.ProcTextures.ApplyDetail(wrapMat,
+                ReLynestra.Effects.ProcTextures.Generic(), 2f);
             var coreMat = Flat(new Color(0.05f, 0.05f, 0.07f), 0.2f, 0.3f);
 
             // ===== 刃（六角断面＋切先のカスタムメッシュ、+Zへ真っ直ぐ）=====
@@ -289,8 +293,14 @@ namespace ReLynestra.Combat
                 tris.Add(0); tris.Add(j + 1); tris.Add(j);
             }
 
+            var uvs = new System.Collections.Generic.List<Vector2>();
+            foreach (var ring in rings)
+                for (int j = 0; j < ring.Length; j++)
+                    uvs.Add(new Vector2(j / 6f, ring[j].z * 2f));
+            uvs.Add(new Vector2(0.5f, 1.63f));
             var mesh = new Mesh { name = "KatanaBlade" };
             mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

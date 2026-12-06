@@ -113,6 +113,10 @@ namespace ReLynestra.EditorTools
             guideObj.AddComponent<TutorialGuide>();
             ReLynestra.World.TrainingPortals.Build();
             ReLynestra.World.TutorialDetails.Build();
+            var lobbyRootTx = GameObject.Find("Lobby");
+            if (lobbyRootTx != null) lobbyRootTx.AddComponent<ReLynestra.World.HallTexturePass>();
+            var tutRootTx = GameObject.Find("PrototypeTutorial");
+            if (tutRootTx != null) tutRootTx.AddComponent<ReLynestra.World.HallTexturePass>();
             var dummyHps = new[] { 200f, 1000f, 10000f };
             int dummyIndex = 0;
             foreach (var pos in new[]

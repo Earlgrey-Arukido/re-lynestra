@@ -55,7 +55,20 @@ namespace ReLynestra.Enemy
                 if (Level >= 2) BuildArmor(Level);
                 renderers = visual.GetComponentsInChildren<Renderer>(true);
                 foreach (var r in renderers)
+                {
                     r.material.EnableKeyword("_EMISSION");
+                    // パーツ名で質感を付ける（鎧パーツはBuildArmor側で適用済み）
+                    string n = r.gameObject.name;
+                    if (n.StartsWith("Armor") || n.StartsWith("Pauldron") ||
+                        n.StartsWith("Horn") || n.StartsWith("Spike")) continue;
+                    if (r.material.mainTexture != null) continue;
+                    if (n == "Body" || n == "Head")
+                        ProcTextures.ApplyDetail(r.material, ProcTextures.Straw(), 1.5f);
+                    else if (n == "Post" || n == "Crossbar" || n == "Base")
+                        ProcTextures.ApplyDetail(r.material, ProcTextures.Wood(), 1.5f);
+                    else
+                        ProcTextures.ApplyDetail(r.material, ProcTextures.Generic(), 1.5f);
+                }
             }
             BuildHpBar();
             Debug.Log($"[Dummy] Lv{Level} ready hp={HpForLevel(Level):F0} " +
@@ -87,6 +100,8 @@ namespace ReLynestra.Enemy
             gold.color = new Color(0.85f, 0.62f, 0.20f);
             gold.SetFloat("_Metallic", 0.9f);
             gold.SetFloat("_Glossiness", 0.7f);
+            ProcTextures.ApplyDetail(steel, ProcTextures.Brushed(), 1.5f);
+            ProcTextures.ApplyDetail(gold, ProcTextures.Brushed(), 1.5f);
 
             float w = strong ? 0.72f : 0.66f;
             Piece(PrimitiveType.Cube, steel, new Vector3(0f, 1.42f, 0f), new Vector3(w, w, w), "ArmorChest");
