@@ -25,6 +25,7 @@ namespace ReLynestra.Combat
         private bool prevInit;
         private bool swinging;
         private int swingId;
+        private float swingCharge = 1f;
         private readonly Dictionary<EnemyBase, int> lastHitSwing =
             new Dictionary<EnemyBase, int>();
         private readonly Dictionary<EnemyBase, float> hitCooldowns =
@@ -46,7 +47,14 @@ namespace ReLynestra.Combat
             if (!prevInit) { prevGrip = grip; prevTip = tip; prevInit = true; }
 
             // 振りの開始/終了（刃先速度：3.0で開始、1.8で終了）
-            if (!swinging && katana.TipSpeed > 3.0f) { swinging = true; swingId++; }
+            if (!swinging && katana.TipSpeed > 3.0f)
+            {
+                swinging = true;
+                swingId++;
+                // チャージは「振った瞬間」に消費する（当たらなくても減る）
+                swingCharge = ChargeRatio;
+                lastSwingAt = Time.time;
+            }
             else if (swinging && katana.TipSpeed < 1.8f) swinging = false;
 
             if (swinging)
@@ -74,8 +82,7 @@ namespace ReLynestra.Combat
                     if (contactSpeed < 2.5f || katana.GripSpeed < 1.0f) continue;
 
                     float damage = Mathf.Clamp(katana.TipSpeed * 3.2f, 0f, 45f);
-                    damage *= 0.40f + 0.60f * ChargeRatio;
-                    lastSwingAt = Time.time;
+                    damage *= 0.40f + 0.60f * swingCharge;
                     if (Sheath.Instance != null)
                     {
                         if (Sheath.Instance.DamageMultiplier > 1f)

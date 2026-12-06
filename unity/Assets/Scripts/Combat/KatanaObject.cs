@@ -17,6 +17,7 @@ namespace ReLynestra.Combat
         private Vector3 lastTipPos;
         private Vector3 lastTipWorld;
         private Vector3 lastGripPos;
+        private bool swingSoundArmed = true;
         private float swingCooldown;
 
         public bool IsHeld => heldBy != null;
@@ -274,8 +275,10 @@ namespace ReLynestra.Combat
                 GripSpeed = Vector3.Distance(gripNow, lastGripPos) / Mathf.Max(Time.deltaTime, 0.001f);
                 lastGripPos = gripNow;
                 lastTipWorld = Tip.position;
-                if (IsHeld && TipSpeed > minSwingSpeed && swingCooldown <= 0f)
+                if (TipSpeed < 2.5f) swingSoundArmed = true;
+                if (IsHeld && swingSoundArmed && TipSpeed > 5.0f && swingCooldown <= 0f)
                 {
+                    swingSoundArmed = false;
                     swingCooldown = 0.35f;
                     Audio.AudioManager.PlaySwing();
                     bool iaido = Sheath.Instance != null && Sheath.Instance.IaidoArmed;
