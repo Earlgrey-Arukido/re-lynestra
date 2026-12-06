@@ -24,14 +24,14 @@ namespace ReLynestra.Combat
         private Locomotion locomotion;
         private float sheathedSince;
         private Vector3 grabOffset;       // 鞘の位置オフセット（腰基準）
-        private float grabYaw;            // 鞘の角度オフセット
+        private float grabPitch;          // 鞘の縦角度オフセット（上下の傾き）
         private bool grabbingSheath;
         private XRNode grabbingNode;
         private int gripReleaseFrames;
         private Vector3 grabStartHandPos;
         private Vector3 grabStartOffset;
-        private float grabStartHandAngle;
-        private float grabStartYaw;
+        private float grabStartHandPitch;
+        private float grabStartPitch;
         private float iaidoUntil = -99f;
         private bool wasHeld;
 
@@ -90,19 +90,19 @@ namespace ReLynestra.Combat
                 if (!device.isValid) continue;
                 if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
                     continue;
-                bool grip = false;
-                if (device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb))
-                    grip = gb;
-                if (!grip && device.TryGetFeatureValue(CommonUsages.grip, out float gv))
-                    grip = gv > 0.5f;
+                // グリップはアナログ値で判定（ボタン値のちらつき対策）
+                float gripValue = 0f;
+                if (device.TryGetFeatureValue(CommonUsages.grip, out float gv))
+                    gripValue = gv;
+                if (device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb) && gb)
+                    gripValue = 1f;
+                bool grip = gripValue > 0.6f;
                 var world = rig.TransformPoint(local);
-                float handAngle = 0f;
+                float handPitch = 0f;
                 if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
                 {
-                    var hf = rig.rotation * rot * Vector3.forward;
-                    hf.y = 0;
-                    if (hf.sqrMagnitude > 0.001f)
-                        handAngle = Mathf.Atan2(hf.x, hf.z) * Mathf.Rad2Deg;
+                    var hf = (rig.rotation * rot * Vector3.forward).normalized;
+                    handPitch = Mathf.Asin(Mathf.Clamp(hf.y, -1f, 1f)) * Mathf.Rad2Deg;
                 }
 
                 if (grabbingSheath && node == grabbingNode)
@@ -110,15 +110,15 @@ namespace ReLynestra.Combat
                     if (!grip)
                     {
                         gripReleaseFrames++;
-                        if (gripReleaseFrames >= 3) grabbingSheath = false;
+                        if (gripReleaseFrames >= 10) grabbingSheath = false;
                         continue;
                     }
                     gripReleaseFrames = 0;
-                    // 掴んだ瞬間からの手の移動量・回転量だけを鞘へ反映（吸着しない）
+                    // 位置は手の移動量、縦角度は手の上下の傾きだけを反映（横回転は固定）
                     grabOffset = grabStartOffset + (world - grabStartHandPos);
                     grabOffset.y = Mathf.Clamp(grabOffset.y, -0.40f, 0.50f);
-                    grabYaw = grabStartYaw +
-                        Mathf.DeltaAngle(grabStartHandAngle, handAngle);
+                    grabPitch = Mathf.Clamp(grabStartPitch +
+                        (handPitch - grabStartHandPitch), -60f, 60f);
                     continue;
                 }
 
@@ -133,8 +133,8 @@ namespace ReLynestra.Combat
                     gripReleaseFrames = 0;
                     grabStartHandPos = world;
                     grabStartOffset = grabOffset;
-                    grabStartHandAngle = handAngle;
-                    grabStartYaw = grabYaw;
+                    grabStartHandPitch = handPitch;
+                    grabStartPitch = grabPitch;
                 }
             }
         }
@@ -151,7 +151,7 @@ namespace ReLynestra.Combat
             UpdateSheathGrab(forward, right);
             sheathObj.position = hip - right * 0.28f - forward * 0.05f + grabOffset;
             sheathObj.rotation = Quaternion.LookRotation(forward) *
-                                 Quaternion.Euler(0, 18f + grabYaw, 0);
+                                 Quaternion.Euler(grabPitch, 18f, 0);
 
             // 納刀中：柄の近くでグリップしたら抜刀（判定は広めに取る）
             if (IsSheathed && !katana.IsHeld)
