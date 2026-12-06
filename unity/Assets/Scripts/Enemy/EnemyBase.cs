@@ -54,6 +54,17 @@ namespace ReLynestra.Enemy
             if (cam != null) playerHead = cam.transform;
         }
 
+        /// <summary>チュートリアル用：動かず攻撃もしないダミー化</summary>
+        public void SetPassive(float hp)
+        {
+            DisplayName = "訓練ダミー";
+            DetectRange = 0f;
+            MoveSpeed = 0f;
+            AttackDamage = 0f;
+            MaxHp = hp;
+            Hp = hp;
+        }
+
         /// <summary>Dungeon Scaling：リーダーレベルと人数で強化</summary>
         public void ApplyScaling(int leaderLevel, int partySize)
         {

@@ -45,7 +45,7 @@ namespace ReLynestra.EditorTools
                 cam.transform.SetParent(rig.transform);
                 cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             }
-            rig.transform.position = new Vector3(0f, 0f, 52f);
+            rig.transform.position = new Vector3(0f, 0f, -56f);
             rig.AddComponent<PlayerStatus>();
             var cc = rig.GetComponent<CharacterController>() ?? rig.AddComponent<CharacterController>();
             cc.radius = 0.3f;
@@ -86,7 +86,8 @@ namespace ReLynestra.EditorTools
             }
 
             LobbyBuilder.Build();
-            KatanaObject.Build(new Vector3(1.2f, 1.1f, 54f));
+            TutorialBuilder.Build();
+            KatanaObject.Build(new Vector3(1.2f, 1.1f, -54f));
             var combat = new GameObject("CombatHitSystem");
             combat.AddComponent<CombatHitSystem>();
             combat.AddComponent<KatanaSkills>();
@@ -96,9 +97,17 @@ namespace ReLynestra.EditorTools
 
             var hud = new GameObject("Hud");
             hud.AddComponent<Hud>();
-            // 検証用：ロビー右側に敵2体
-            EnemyVisual.Build(new Vector3(6f, 0f, 57f), false);
-            EnemyVisual.Build(new Vector3(9f, 0f, 63f), true);
+            // チュートリアル用ダミー（動かない・攻撃しない）
+            var dummy = EnemyVisual.Build(new Vector3(0f, 0f, -47f), false);
+            var dummyEnemy = dummy.GetComponentInChildren<EnemyBase>()
+                ?? dummy.GetComponent<EnemyBase>();
+            if (dummyEnemy != null)
+            {
+                dummyEnemy.SetPassive(100000f);
+                dummyEnemy.name = "TrainingDummy";
+            }
+            var guide = new GameObject("TutorialGuide");
+            guide.AddComponent<TutorialGuide>();
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
             Debug.Log("[ReLynestra] Main scene built.");
