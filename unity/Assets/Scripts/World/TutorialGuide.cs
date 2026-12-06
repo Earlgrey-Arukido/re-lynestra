@@ -82,7 +82,7 @@ namespace ReLynestra.World
             canvasGo.transform.localPosition = new Vector3(0, 0.42f, 0);
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.transform.localScale = Vector3.one * 0.0035f;
+            canvasGo.transform.localScale = Vector3.one * 0.0013f;
             var panel = new GameObject("Panel");
             panel.transform.SetParent(canvasGo.transform);
             var img = panel.AddComponent<Image>();
@@ -116,8 +116,8 @@ namespace ReLynestra.World
             // 妖精はプレイヤーの左前方にふわふわ追従
             Vector3 fwd = cam.transform.forward; fwd.y = 0; fwd.Normalize();
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
-            Vector3 target = cam.transform.position + fwd * 0.9f - right * 0.55f
-                + Vector3.up * (0.15f + Mathf.Sin(Time.time * 2f) * 0.05f);
+            Vector3 target = cam.transform.position + fwd * 1.15f - right * 0.85f
+                + Vector3.up * (0.30f + Mathf.Sin(Time.time * 2f) * 0.05f);
             fairy.position = Vector3.Lerp(fairy.position, target, Time.deltaTime * 3f);
             fairy.LookAt(cam.transform.position);
 
