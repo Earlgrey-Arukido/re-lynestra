@@ -117,7 +117,7 @@ namespace ReLynestra.Combat
                     // 位置は手の移動量、縦角度は手の上下の傾きだけを反映（横回転は固定）
                     grabOffset = grabStartOffset + (world - grabStartHandPos);
                     grabOffset.y = Mathf.Clamp(grabOffset.y, -0.40f, 0.50f);
-                    grabPitch = Mathf.Clamp(grabStartPitch +
+                    grabPitch = Mathf.Clamp(grabStartPitch -
                         (handPitch - grabStartHandPitch), -60f, 60f);
                     continue;
                 }
@@ -126,7 +126,7 @@ namespace ReLynestra.Combat
                 if (katana != null && katana.IsHeld && node == katana.HeldNode)
                     continue;
                 var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
-                if (grip && Vector3.Distance(world, bandWorld) < 0.30f)
+                if (grip && Vector3.Distance(world, bandWorld) < 0.18f)
                 {
                     grabbingSheath = true;
                     grabbingNode = node;
