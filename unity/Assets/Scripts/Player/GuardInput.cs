@@ -30,9 +30,9 @@ namespace ReLynestra.Player
             shield = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             shield.name = "GuardShield";
             Object.DestroyImmediate(shield.GetComponent<Collider>());
-            shield.transform.localScale = new Vector3(0.95f, 1.15f, 0.10f);
+            shield.transform.localScale = new Vector3(0.62f, 0.78f, 0.08f);
             var mat = new Material(Shader.Find("Sprites/Default"));
-            mat.color = new Color(0.55f, 0.85f, 1f, 0.35f);
+            mat.color = new Color(0.55f, 0.85f, 1f, 0.22f);
             shieldRend = shield.GetComponent<Renderer>();
             shieldRend.material = mat;
             shield.SetActive(false);
@@ -80,9 +80,9 @@ namespace ReLynestra.Player
             bool flash = Time.time < flashUntil;
             float pulse = 1f + Mathf.Sin(Time.time * 6f) * 0.03f;
             shield.transform.localScale =
-                new Vector3(0.95f, 1.15f, 0.10f) * pulse * (flash ? 1.15f : 1f);
+                new Vector3(0.62f, 0.78f, 0.08f) * pulse * (flash ? 1.15f : 1f);
             var c = shieldRend.material.color;
-            c.a = flash ? 0.75f : 0.35f;
+            c.a = flash ? 0.6f : 0.22f;
             shieldRend.material.color = c;
         }
 
@@ -100,7 +100,7 @@ namespace ReLynestra.Player
             Vector3 ab = b - a;
             float t = ab.sqrMagnitude > 0.0001f
                 ? Mathf.Clamp01(Vector3.Dot(world - a, ab) / ab.sqrMagnitude) : 0f;
-            return Vector3.Distance(world, a + ab * t) < 0.28f;
+            return Vector3.Distance(world, a + ab * t) < 0.20f;
         }
 
         private void Update()

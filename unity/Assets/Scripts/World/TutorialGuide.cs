@@ -50,7 +50,7 @@ namespace ReLynestra.World
             var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             orb.name = "Orb";
             orb.transform.SetParent(fairy);
-            orb.transform.localScale = Vector3.one * 0.16f;
+            orb.transform.localScale = Vector3.one * 0.10f;
             var m = new Material(Shader.Find("Standard"));
             m.color = new Color(0.45f, 0.75f, 1f);
             m.EnableKeyword("_EMISSION");
@@ -79,10 +79,10 @@ namespace ReLynestra.World
             // セリフ板（ワールド空間Canvas、日本語はLegacyRuntime）
             var canvasGo = new GameObject("GuideBoard");
             canvasGo.transform.SetParent(fairy);
-            canvasGo.transform.localPosition = new Vector3(0, 0.42f, 0);
+            canvasGo.transform.localPosition = new Vector3(0, 0.30f, 0);
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.transform.localScale = Vector3.one * 0.0013f;
+            canvasGo.transform.localScale = Vector3.one * 0.0009f;
             var panel = new GameObject("Panel");
             panel.transform.SetParent(canvasGo.transform);
             var img = panel.AddComponent<Image>();
@@ -116,8 +116,8 @@ namespace ReLynestra.World
             // 妖精はプレイヤーの左前方にふわふわ追従
             Vector3 fwd = cam.transform.forward; fwd.y = 0; fwd.Normalize();
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
-            Vector3 target = cam.transform.position + fwd * 1.15f - right * 0.85f
-                + Vector3.up * (0.30f + Mathf.Sin(Time.time * 2f) * 0.05f);
+            Vector3 target = cam.transform.position + fwd * 1.3f - right * 1.05f
+                + Vector3.up * (0.35f + Mathf.Sin(Time.time * 2f) * 0.05f);
             fairy.position = Vector3.Lerp(fairy.position, target, Time.deltaTime * 3f);
             fairy.LookAt(cam.transform.position);
 
