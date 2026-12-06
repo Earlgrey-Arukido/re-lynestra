@@ -99,18 +99,18 @@ namespace ReLynestra.UI
             levelText = Label("Lv 1", new Vector3(-0.42f, 0.105f, -0.006f),
                 0.028f, new Color(1f, 0.85f, 0.35f));
 
-            // 攻撃チャージバー（マイクラJava風、バーの上）
-            Quad("ChargeBg", new Vector3(0, -0.105f, 0),
-                new Vector3(0.30f, 0.02f, 0.004f), slotBg);
-            chargeFill = Quad("ChargeFill", new Vector3(0, -0.105f, -0.004f),
-                new Vector3(0.001f, 0.015f, 0.004f),
+            // 攻撃チャージバー（画面左端・縦向き。通常攻撃は短め）
+            Quad("ChargeBg", new Vector3(-0.56f, 0.10f, 0),
+                new Vector3(0.022f, 0.17f, 0.004f), slotBg);
+            chargeFill = Quad("ChargeFill", new Vector3(-0.56f, 0.10f, -0.004f),
+                new Vector3(0.016f, 0.001f, 0.004f),
                 Flat(new Color(1f, 0.95f, 0.75f), 1.1f)).transform;
 
-            // 抜刀斬りチャージバー（青、通常チャージの下段）
-            Quad("IaidoBg", new Vector3(0, -0.128f, 0),
-                new Vector3(0.30f, 0.02f, 0.004f), slotBg);
-            iaidoFill = Quad("IaidoFill", new Vector3(0, -0.128f, -0.004f),
-                new Vector3(0.001f, 0.015f, 0.004f),
+            // 抜刀斬りチャージバー（青、左端・縦向き・通常攻撃より長め）
+            Quad("IaidoBg", new Vector3(-0.56f, -0.12f, 0),
+                new Vector3(0.022f, 0.25f, 0.004f), slotBg);
+            iaidoFill = Quad("IaidoFill", new Vector3(-0.56f, -0.12f, -0.004f),
+                new Vector3(0.016f, 0.001f, 0.004f),
                 Flat(new Color(0.35f, 0.65f, 1f), 1.3f)).transform;
 
             // HP赤バー（左）とSTA緑バー（右）
@@ -175,7 +175,7 @@ namespace ReLynestra.UI
 
             // チャージ表示：通常攻撃（白）と抜刀斬り（青）を別バーで
             if (chargeFill != null)
-                SetBar(chargeFill, Combat.CombatHitSystem.ChargeRatio, 0.29f);
+                SetBarV(chargeFill, Combat.CombatHitSystem.ChargeRatio, 0.16f);
             if (iaidoFill != null)
             {
                 var sheath = Combat.Sheath.Instance;
@@ -185,7 +185,7 @@ namespace ReLynestra.UI
                     if (sheath.IsSheathed) ratio = sheath.IaidoChargeRatio;
                     else if (sheath.IaidoArmed) ratio = 1f;
                 }
-                SetBar(iaidoFill, ratio, 0.29f);
+                SetBarV(iaidoFill, ratio, 0.24f);
             }
 
             var skills = Combat.KatanaSkills.Instance;
