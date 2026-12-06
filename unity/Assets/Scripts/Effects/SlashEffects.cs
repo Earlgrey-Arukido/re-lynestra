@@ -16,24 +16,41 @@ namespace ReLynestra.Effects
             go.transform.rotation = Quaternion.LookRotation(look, Vector3.up)
                 * Quaternion.Euler(0f, 0f, Random.Range(-40f, 40f));
 
+            // 薄い三日月（内径ありの円弧帯）。半円の板にしない
             var mesh = new Mesh();
             const int segments = 24;
-            var vertices = new Vector3[segments + 2];
-            var triangles = new int[segments * 3];
-            vertices[0] = Vector3.zero;
+            const float inner = 0.70f;
+            var vertices = new Vector3[(segments + 1) * 2];
+            var triangles = new int[segments * 6];
             for (int i = 0; i <= segments; i++)
             {
-                float a = Mathf.PI * i / segments;
-                vertices[i + 1] = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                float a = Mathf.PI * (i / (float)segments - 0.5f) * 1.1f;
+                var dir = new Vector3(Mathf.Sin(a), Mathf.Cos(a), 0f);
+                vertices[i * 2] = dir * inner;
+                vertices[i * 2 + 1] = dir;
             }
             for (int i = 0; i < segments; i++)
             {
-                triangles[i * 3] = 0;
-                triangles[i * 3 + 1] = i + 1;
-                triangles[i * 3 + 2] = i + 2;
+                int b = i * 2;
+                int t = i * 6;
+                triangles[t] = b; triangles[t + 1] = b + 1; triangles[t + 2] = b + 2;
+                triangles[t + 3] = b + 1; triangles[t + 4] = b + 3; triangles[t + 5] = b + 2;
+                // 裏面（両面表示）
+                triangles[t] = b; // placeholder replaced below
+            }
+            // 両面化：裏向き三角形を追加するため配列を作り直す
+            var tris2 = new int[segments * 12];
+            for (int i = 0; i < segments; i++)
+            {
+                int b = i * 2;
+                int t = i * 12;
+                tris2[t] = b; tris2[t + 1] = b + 1; tris2[t + 2] = b + 2;
+                tris2[t + 3] = b + 1; tris2[t + 4] = b + 3; tris2[t + 5] = b + 2;
+                tris2[t + 6] = b; tris2[t + 7] = b + 2; tris2[t + 8] = b + 1;
+                tris2[t + 9] = b + 1; tris2[t + 10] = b + 2; tris2[t + 11] = b + 3;
             }
             mesh.vertices = vertices;
-            mesh.triangles = triangles;
+            mesh.triangles = tris2;
             mesh.RecalculateNormals();
 
             go.AddComponent<MeshFilter>().mesh = mesh;
