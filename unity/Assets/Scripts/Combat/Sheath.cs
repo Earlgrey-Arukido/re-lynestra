@@ -80,15 +80,19 @@ namespace ReLynestra.Combat
                 if (!device.isValid) continue;
                 if (!device.TryGetFeatureValue(CommonUsages.devicePosition, out var local))
                     continue;
-                if (!device.TryGetFeatureValue(CommonUsages.grip, out float gripValue))
-                    continue;
-                bool grip = gripValue > 0.5f;
-                var world = transform.TransformPoint(local);
+                bool grip = false;
+                if (device.TryGetFeatureValue(CommonUsages.gripButton, out bool gb))
+                    grip = gb;
+                if (!grip && device.TryGetFeatureValue(CommonUsages.grip, out float gv))
+                    grip = gv > 0.5f;
+                // 手の位置はXR Origin（カメラの親）基準でワールド化する
+                var rig = cam.transform.parent != null ? cam.transform.parent : transform;
+                var world = rig.TransformPoint(local);
                 var bandWorld = sheathObj.TransformPoint(new Vector3(0, 0, 0.30f));
                 float dist = Mathf.Min(
                     Vector3.Distance(world, bandWorld),
                     Vector3.Distance(world, sheathObj.position));
-                if (grip && dist < 0.42f)
+                if (grip && dist < 0.50f)
                 {
                     grabbingSheath = true;
                     grabbingNode = node;
@@ -99,7 +103,7 @@ namespace ReLynestra.Combat
                     grabOffset.y = Mathf.Clamp(grabOffset.y, -0.25f, 0.35f);
                     if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out var rot))
                     {
-                        var handWorld = transform.rotation * rot;
+                        var handWorld = rig.rotation * rot;
                         grabYaw = handWorld.eulerAngles.y - cam.transform.eulerAngles.y;
                     }
                 }
