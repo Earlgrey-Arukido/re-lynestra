@@ -63,12 +63,10 @@ namespace ReLynestra.Combat
             var cam = Camera.main;
             if (cam == null) return;
             Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
-            // 発生位置は頭ではなく体の中心（足元＋腰高）を使う
-            var xrOrigin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
-            Vector3 feet = xrOrigin != null ? xrOrigin.transform.position
-                : cam.transform.position - Vector3.up * 1.4f;
-            feet.y = 0f;
-            Vector3 origin = feet + Vector3.up * 1.1f;
+            // 発生位置はリグ原点ではなくカメラ（プレイヤーの実際の立ち位置）基準。
+            // ルームスケールのオフセット分ずれる問題を避ける
+            Vector3 feet = new Vector3(cam.transform.position.x, 0f, cam.transform.position.z);
+            Vector3 origin = cam.transform.position - Vector3.up * 0.25f + forward * 0.35f;
 
             switch (index)
             {
@@ -81,7 +79,7 @@ namespace ReLynestra.Combat
                 case 1: // Void Slash: 前方へ斬撃波
                     cooldowns[1] = Time.time + 6f;
                     Audio.AudioManager.PlaySkill();
-                    SpawnWave(katana.transform.position, forward);
+                    SpawnWave(origin + forward * 0.2f, forward);
                     break;
                 case 2: // Storm Piercer: 前方突進＋貫通斬り（本家は紫の大爆発＋残滓）
                     cooldowns[2] = Time.time + 10f;

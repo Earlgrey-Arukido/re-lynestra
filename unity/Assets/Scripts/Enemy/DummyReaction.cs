@@ -51,6 +51,7 @@ namespace ReLynestra.Enemy
             {
                 baseRot = visual.localRotation;
                 basePos = visual.localPosition;
+                if (Level == 1) BuildRopeBelt();
                 if (Level >= 2) BuildArmor(Level);
                 renderers = visual.GetComponentsInChildren<Renderer>(true);
                 foreach (var r in renderers)
@@ -60,6 +61,18 @@ namespace ReLynestra.Enemy
             Debug.Log($"[Dummy] Lv{Level} ready hp={HpForLevel(Level):F0} " +
                       $"gold={GoldForLevel(Level)} pos={transform.position} " +
                       $"visual={(visual != null ? "OK" : "NULL")} bar={(barRoot != null ? "OK" : "NULL")}");
+        }
+
+        // Lv1：藁ダミーらしい縄の帯だけ
+        private void BuildRopeBelt()
+        {
+            var rope = new Material(Shader.Find("Standard"));
+            rope.color = new Color(0.30f, 0.20f, 0.10f);
+            rope.SetFloat("_Glossiness", 0.15f);
+            Piece(PrimitiveType.Cylinder, rope, new Vector3(0f, 1.02f, 0f),
+                new Vector3(0.62f, 0.07f, 0.62f), "RopeBelt");
+            Piece(PrimitiveType.Sphere, rope, new Vector3(0f, 1.02f, 0.30f),
+                new Vector3(0.10f, 0.10f, 0.10f), "RopeKnot");
         }
 
         // ---- レベル別アーマー（ダミーのパーツと同じピボット配下＝一緒に揺れる） ----
@@ -84,6 +97,18 @@ namespace ReLynestra.Enemy
             Piece(PrimitiveType.Sphere, steel, new Vector3(0f, 2.03f, 0f), new Vector3(hs, hs, hs), "ArmorHelm");
             Piece(PrimitiveType.Cylinder, steel, new Vector3(0f, 1.93f, 0f),
                 new Vector3(strong ? 0.66f : 0.60f, 0.05f, strong ? 0.66f : 0.60f), "ArmorBrim");
+            if (!strong)
+                Piece(PrimitiveType.Cylinder, gold, new Vector3(0f, 1.93f, 0f),
+                    new Vector3(0.68f, 0.02f, 0.68f), "ArmorBrimTrim");
+            if (strong)
+            {
+                // 兜の赤い羽飾り
+                var plumeMat = new Material(Shader.Find("Standard"));
+                plumeMat.color = new Color(0.55f, 0.08f, 0.08f);
+                plumeMat.SetFloat("_Glossiness", 0.3f);
+                ConePiece(plumeMat, new Vector3(0f, 2.24f, -0.05f), 0.055f, 0.26f, "Plume")
+                    .localRotation = Quaternion.Euler(-18f, 0f, 0f);
+            }
             if (strong)
             {
                 // 角（金色コーン）

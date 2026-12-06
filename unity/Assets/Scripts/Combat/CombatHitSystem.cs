@@ -21,7 +21,8 @@ namespace ReLynestra.Combat
     {
         public static float ChargeRatio { get; private set; } = 1f;
         public const float ChargeTime = 0.625f; // 剣の攻撃速度1.6回/秒
-        public const float BaseDamage = 36f;
+        public const float MinDamage = 18f;
+        public const float MaxDamage = 45f;
         // スイング成立は「手の速さ」で見る（Vivecraftはコントローラーの動き基準）。
         // 刃先は柄から遠い分だけ増幅されるので、刃先10m/sは日常の振りでも届いてしまう。
         public const float SwingGripSpeed = 5.0f;
@@ -60,6 +61,15 @@ namespace ReLynestra.Combat
                 // 振った時点でチャージ消費（バニラの攻撃クールダウン）
                 attackCharge = ChargeRatio;
                 lastSwingAt = Time.time;
+                // 振り音はスイング成立の瞬間だけ（軽い手の動きでは鳴らさない）
+                Audio.AudioManager.PlaySwing();
+                if (Sheath.Instance != null && Sheath.Instance.IaidoArmed)
+                {
+                    var mid = katana.transform.position + katana.transform.forward * 0.45f;
+                    Effects.SlashEffects.SpawnSlash(mid, tip - prevTip,
+                        new Color(0.55f, 0.8f, 1f, 0.9f), 1.5f);
+                    Audio.AudioManager.PlayIaido();
+                }
             }
             else if (swinging && katana.GripSpeed < 1.0f && katana.TipSpeed < 2.5f)
             {
@@ -83,7 +93,8 @@ namespace ReLynestra.Combat
                 // 刃先の移動線分（前→現フレーム）で高速スイングのすり抜けを防ぐ
                 if (SegmentSegmentDistance(prevTip, tip, e0, e1, out _) > 0.42f) continue;
 
-                float damage = BaseDamage * (0.2f + 0.8f * attackCharge * attackCharge);
+                // 通常攻撃ダメージは18〜45（チャージで二次曲線）
+                float damage = MinDamage + (MaxDamage - MinDamage) * attackCharge * attackCharge;
                 if (Sheath.Instance != null)
                 {
                     if (Sheath.Instance.DamageMultiplier > 1f)

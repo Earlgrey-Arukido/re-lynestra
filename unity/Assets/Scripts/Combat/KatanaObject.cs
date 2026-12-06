@@ -17,10 +17,8 @@ namespace ReLynestra.Combat
         private Vector3 lastTipPos;
         private Vector3 lastTipWorld;
         private Vector3 lastGripPos;
-        private bool swingSoundArmed = true;
         private readonly System.Collections.Generic.Queue<(float t, Vector3 tip, Vector3 grip)>
             speedSamples = new System.Collections.Generic.Queue<(float, Vector3, Vector3)>();
-        private float swingCooldown;
 
         public bool IsHeld => heldBy != null;
         public XRNode HeldNode { get; private set; } = XRNode.RightHand;
@@ -65,9 +63,12 @@ namespace ReLynestra.Combat
             steel.SetFloat("_GlossMapScale", 1.0f);
             var steelDark = Flat(new Color(0.45f, 0.48f, 0.55f), 0.85f, 0.6f);
             var edgeMat = Flat(new Color(0.96f, 0.98f, 1f), 0.9f, 0.95f);
+            edgeMat.SetInt("_Cull", 0);
+            steelDark.SetInt("_Cull", 0);
             var hamonMat = Flat(new Color(0.92f, 0.95f, 1f), 0.4f, 0.7f);
             hamonMat.EnableKeyword("_EMISSION");
             hamonMat.SetColor("_EmissionColor", new Color(0.25f, 0.3f, 0.4f));
+            hamonMat.SetInt("_Cull", 0);
             var brass = Flat(new Color(0.72f, 0.55f, 0.22f), 0.85f, 0.65f);
             var gold = Flat(new Color(0.88f, 0.68f, 0.26f), 0.9f, 0.75f);
             var ironDark = Flat(new Color(0.16f, 0.15f, 0.17f), 0.8f, 0.45f);
@@ -88,6 +89,89 @@ namespace ReLynestra.Combat
             var habaki = Part("Habaki", PrimitiveType.Cylinder, new Vector3(0, 0, 0.082f),
                 new Vector3(0.030f, 0.020f, 0.042f), brass, bladeGroup.transform);
             habaki.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+
+            // ===== 刃の装飾：断面に沿わせたリボン（刃文・刃先帯・樋） =====
+            // 断面リングの頂点位置を BuildBladeMesh と同じ式で再計算し、
+            // 面の上に0.4〜0.5mmだけ浮かせて沿わせる（浮きすぎると棒に見える）
+            {
+                var stZ = new System.Collections.Generic.List<float>();
+                var stH = new System.Collections.Generic.List<float>();
+                var stT = new System.Collections.Generic.List<float>();
+                var stL = new System.Collections.Generic.List<float>();
+                var stS = new System.Collections.Generic.List<float>();
+                for (int i = 0; i <= 12; i++)
+                {
+                    float f = i / 12f;
+                    stZ.Add(Mathf.Lerp(0.06f, 0.775f, f));
+                    stH.Add(Mathf.Lerp(0.048f, 0.040f, f));
+                    stT.Add(Mathf.Lerp(0.0095f, 0.0065f, f));
+                    stL.Add(f > 0.86f ? (f - 0.86f) / 0.14f * 0.020f : 0f);
+                    stS.Add(1f);
+                }
+                stZ.Add(0.795f); stH.Add(0.030f); stT.Add(0.0045f); stL.Add(0.020f); stS.Add(0.8f);
+
+                Vector3 RP(int i, int idx)
+                {
+                    float h = stH[i], t = stT[i], lift = stL[i], sh = stS[i], z = stZ[i];
+                    switch (idx)
+                    {
+                        case 0: return new Vector3(0f, -h / 2f + lift, z);
+                        case 1: return new Vector3(0.30f * t * sh, -0.18f * h + lift * 0.5f, z);
+                        case 2: return new Vector3(0.50f * t * sh, 0.12f * h, z);
+                        case 3: return new Vector3(0.34f * t * sh, 0.50f * h, z);
+                        case 4: return new Vector3(-0.34f * t * sh, 0.50f * h, z);
+                        case 5: return new Vector3(-0.50f * t * sh, 0.12f * h, z);
+                        default: return new Vector3(-0.30f * t * sh, -0.18f * h + lift * 0.5f, z);
+                    }
+                }
+
+                Mesh Ribbon(int idxA, int idxB, float u0, float u1, float xOff, float wave)
+                {
+                    var verts = new System.Collections.Generic.List<Vector3>();
+                    var tris = new System.Collections.Generic.List<int>();
+                    for (int i = 0; i < stZ.Count; i++)
+                    {
+                        float wob = wave > 0f ? Mathf.Sin(stZ[i] * 42f) * wave : 0f;
+                        var a = Vector3.Lerp(RP(i, idxA), RP(i, idxB), u0 + wob);
+                        var b = Vector3.Lerp(RP(i, idxA), RP(i, idxB), u1 + wob);
+                        a.x += xOff; b.x += xOff;
+                        verts.Add(a); verts.Add(b);
+                        if (i > 0)
+                        {
+                            int r0 = (i - 1) * 2, r1 = i * 2;
+                            tris.Add(r0); tris.Add(r1); tris.Add(r0 + 1);
+                            tris.Add(r0 + 1); tris.Add(r1); tris.Add(r1 + 1);
+                        }
+                    }
+                    var m = new Mesh();
+                    m.SetVertices(verts);
+                    m.SetTriangles(tris, 0);
+                    m.RecalculateNormals();
+                    return m;
+                }
+
+                void AddRibbon(string name, Mesh mesh, Material mat)
+                {
+                    var go = new GameObject(name);
+                    go.transform.SetParent(bladeGroup.transform, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().material = mat;
+                }
+
+                foreach (float sgn in new[] { 1f, -1f })
+                {
+                    int iEdge = sgn > 0 ? 1 : 6;
+                    int iMid = sgn > 0 ? 2 : 5;
+                    int iTop = sgn > 0 ? 3 : 4;
+                    float off = 0.00045f * sgn;
+                    // 刃文：刃先寄りの面に波打つ乳白色の帯
+                    AddRibbon("Hamon", Ribbon(0, iEdge, 0.30f, 0.62f, off, 0.045f), hamonMat);
+                    // 刃先帯：刃そのものの際を明るく
+                    AddRibbon("Edge", Ribbon(0, iEdge, 0.02f, 0.20f, off * 0.8f, 0f), edgeMat);
+                    // 樋：鎬地の上に暗い溝の帯
+                    AddRibbon("Fuller", Ribbon(iMid, iTop, 0.25f, 0.55f, off, 0f), steelDark);
+                }
+            }
 
             // ===== 鍔まわり =====
             var tsuba = Part("Guard", PrimitiveType.Cylinder, new Vector3(0, 0, 0.052f),
@@ -222,8 +306,6 @@ namespace ReLynestra.Combat
 
         private void Update()
         {
-            swingCooldown -= Time.deltaTime;
-
             if (heldBy == null)
             {
                 // 近くの手でグリップ → 掴む
@@ -284,23 +366,7 @@ namespace ReLynestra.Combat
                 lastTipPos = tipNow;
                 lastGripPos = gripNow;
                 lastTipWorld = Tip.position;
-                if (TipSpeed < 2.5f && GripSpeed < 1.0f) swingSoundArmed = true;
-                if (IsHeld && swingSoundArmed && TipSpeed > 5.0f && GripSpeed > 1.8f && swingCooldown <= 0f)
-                {
-                    swingSoundArmed = false;
-                    swingCooldown = 0.35f;
-                    Audio.AudioManager.PlaySwing();
-                    bool iaido = Sheath.Instance != null && Sheath.Instance.IaidoArmed;
-                    if (iaido)
-                    {
-                        // 抜刀斬りだけ大きめの水色の弧（本家で未確認のため独自演出）
-                        var mid = transform.position + transform.forward * 0.45f;
-                        Effects.SlashEffects.SpawnSlash(mid,
-                            Tip.position - lastTipWorld,
-                            new Color(0.55f, 0.8f, 1f, 0.9f), 1.5f);
-                        Audio.AudioManager.PlayIaido();
-                    }
-                }
+                // 振り音と居合の弧は CombatHitSystem のスイング開始に一本化した
             }
         }
 
