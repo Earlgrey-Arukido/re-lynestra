@@ -128,7 +128,8 @@ namespace ReLynestra.Combat
                 if (sheathGrabHand == null && gripDown
                     && !(katana.IsHeld && katana.HeldNode == nodes[i])
                     && TryGetHandPose(nodes[i], out Vector3 handPos, out Quaternion handRot)
-                    && Vector3.Distance(handPos, bandObj.position) <= 0.28f)
+                    && Vector3.Distance(handPos, bandObj.position) <= 0.28f
+                    && Vector3.Distance(handPos, katana.transform.position) > 0.25f)
                 {
                     sheathGrabHand = nodes[i];
                     grabOffsetRot = Quaternion.Inverse(handRot) * sheathObj.rotation;
@@ -142,6 +143,16 @@ namespace ReLynestra.Combat
                     sheathLocalRot = Quaternion.Inverse(yawQuat) * sheathObj.rotation;
                     sheathGrabHand = null;
                 }
+            }
+
+            if (sheathGrabHand != null && katana.IsHeld
+                && katana.HeldNode == sheathGrabHand.Value)
+            {
+                Vector3 rel0 = sheathObj.position - waist;
+                sheathLocalPos = new Vector3(
+                    Vector3.Dot(rel0, right), rel0.y, Vector3.Dot(rel0, forward));
+                sheathLocalRot = Quaternion.Inverse(yawQuat) * sheathObj.rotation;
+                sheathGrabHand = null;
             }
 
             if (sheathGrabHand != null
@@ -179,6 +190,13 @@ namespace ReLynestra.Combat
                 if (locomotion != null) locomotion.moveSpeed = 2.6f;
                 if (Time.time - sheathedSince >= 3f)
                     iaidoUntil = Time.time + 1.4f;
+            }
+
+            if (!IsSheathed && bandRenderer != null)
+            {
+                var mat0 = bandRenderer.material;
+                mat0.EnableKeyword("_EMISSION");
+                mat0.SetColor("_EmissionColor", new Color(0.30f, 0.22f, 0.05f) * 0.4f);
             }
 
             if (IsSheathed)
