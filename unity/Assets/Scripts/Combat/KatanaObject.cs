@@ -15,6 +15,7 @@ namespace ReLynestra.Combat
 
         private Transform heldBy;          // 掴んでいる手（null=置いてある）
         private Vector3 lastTipPos;
+        private Vector3 lastTipWorld;
         private float swingCooldown;
 
         public bool IsHeld => heldBy != null;
@@ -132,6 +133,7 @@ namespace ReLynestra.Combat
                     : Tip.position;
                 TipSpeed = Vector3.Distance(tipNow, lastTipPos) / Mathf.Max(Time.deltaTime, 0.001f);
                 lastTipPos = tipNow;
+                lastTipWorld = Tip.position;
                 if (IsHeld && TipSpeed > minSwingSpeed && swingCooldown <= 0f)
                 {
                     swingCooldown = 0.35f;
@@ -139,7 +141,7 @@ namespace ReLynestra.Combat
                     var mid = transform.position + transform.forward * 0.45f;
                     bool iaido = Sheath.Instance != null && Sheath.Instance.IaidoArmed;
                     Effects.SlashEffects.SpawnSlash(mid,
-                        Tip.position - lastTipPos,
+                        Tip.position - lastTipWorld,
                         iaido ? new Color(0.55f, 0.8f, 1f, 0.9f)
                                : new Color(1f, 1f, 1f, 0.85f),
                         iaido ? 1.5f : 1f);

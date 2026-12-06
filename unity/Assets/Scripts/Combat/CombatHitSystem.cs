@@ -19,6 +19,8 @@ namespace ReLynestra.Combat
         private KatanaObject katana;
         private readonly Dictionary<EnemyBase, float> hitCooldowns =
             new Dictionary<EnemyBase, float>();
+        private readonly HashSet<EnemyBase> insideBlade = new HashSet<EnemyBase>();
+        private readonly Queue<float> speedHistory = new Queue<float>();
 
         private void Start()
         {
@@ -29,9 +31,13 @@ namespace ReLynestra.Combat
         {
             ChargeRatio = Mathf.Clamp01((Time.time - lastSwingAt) / ChargeTime);
             if (katana == null || !katana.IsHeld) return;
-            // 切っ先速度7m/s以下では通常攻撃は発生しない（しっかり振る必要がある）
-            if (katana.TipSpeed <= 7f) return;
-            if (katana.TipSpeed < katana.minSwingSpeed) return;
+            // しっかり振った時だけ当てる：一瞬の手首の動き（スパイク）を除外し、
+            // 直近5フレーム中3フレーム以上が7m/s超えの時だけ攻撃発生
+            speedHistory.Enqueue(katana.TipSpeed);
+            while (speedHistory.Count > 5) speedHistory.Dequeue();
+            int fastFrames = 0;
+            foreach (var v in speedHistory) if (v > 7f) fastFrames++;
+            if (katana.TipSpeed <= 7f || fastFrames < 3) return;
 
             Vector3 a = katana.transform.position;
             var tip = katana.transform.Find("Tip");
@@ -45,10 +51,19 @@ namespace ReLynestra.Combat
                     continue;
 
                 Vector3 center = enemy.transform.position + Vector3.up * 1.1f;
-                if (DistancePointSegment(center, a, b) > 0.55f) continue;
+                if (DistancePointSegment(center, a, b) > 0.55f)
+                {
+                    insideBlade.Remove(enemy);
+                    continue;
+                }
+                // 刃が入ったままでは連続ヒットしない（離れて初めて次の1振り）
+                if (insideBlade.Contains(enemy)) continue;
+                insideBlade.Add(enemy);
 
-                float damage = Mathf.Min(katana.TipSpeed * 8f, 60f);
-                damage *= 0.25f + 0.75f * ChargeRatio;
+                // ダメージ式：切っ先速度×3.2（上限45）、チャージで最大-60%
+                // 速さ8m/s→26、10m/s→32、12m/s→38、14m/s以上→45
+                float damage = Mathf.Clamp(katana.TipSpeed * 3.2f, 0f, 45f);
+                damage *= 0.40f + 0.60f * ChargeRatio;
                 lastSwingAt = Time.time;
                 if (Sheath.Instance != null) damage *= Sheath.Instance.DamageMultiplier;
                 hitCooldowns[enemy] = Time.time + 0.35f;
