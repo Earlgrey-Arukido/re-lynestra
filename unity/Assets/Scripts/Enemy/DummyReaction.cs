@@ -55,7 +55,7 @@ namespace ReLynestra.Enemy
             if (dir.sqrMagnitude < 0.001f) dir = Vector3.forward;
             dir.Normalize();
             tiltAxis = Vector3.Cross(Vector3.up, dir).normalized;
-            tiltVel += Mathf.Clamp(amount * 0.55f, 4f, 13f); // 度/秒の初速イメージ
+            tiltVel += Mathf.Clamp(amount * 3.5f, 35f, 130f);
             flash = 1f;
             SlashEffects.SpawnSparks(
                 transform.position + Vector3.up * 1.1f,
@@ -66,11 +66,15 @@ namespace ReLynestra.Enemy
         {
             if (visual == null) return;
             // バネ減衰で揺れを戻す
-            float spring = 90f, damp = 7f;
+            float spring = 55f, damp = 6f;
             tiltVel += (-tiltAngle * spring - tiltVel * damp) * Time.deltaTime;
             tiltAngle += tiltVel * Time.deltaTime;
-            tiltAngle = Mathf.Clamp(tiltAngle, -20f, 20f);
-            visual.localRotation = baseRot * Quaternion.AngleAxis(tiltAngle, tiltAxis);
+            tiltAngle = Mathf.Clamp(tiltAngle, -22f, 22f);
+            // 傾け軸はワールドで決めたので、親のローカル空間に直してから適用
+            Vector3 localAxis = tiltAxis;
+            if (visual.parent != null)
+                localAxis = visual.parent.InverseTransformDirection(tiltAxis);
+            visual.localRotation = baseRot * Quaternion.AngleAxis(tiltAngle, localAxis);
             // ついでに少しだけ沈む（衝撃の重み）
             visual.localPosition = basePos + Vector3.down * Mathf.Abs(tiltAngle) * 0.0012f;
 
