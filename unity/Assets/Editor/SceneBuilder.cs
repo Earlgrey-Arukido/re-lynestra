@@ -112,6 +112,7 @@ namespace ReLynestra.EditorTools
             var guideObj = new GameObject("TutorialGuide");
             guideObj.AddComponent<TutorialGuide>();
             ReLynestra.World.TrainingPortals.Build();
+            ReLynestra.World.TutorialDetails.Build();
             var dummyHps = new[] { 200f, 1000f, 10000f };
             int dummyIndex = 0;
             foreach (var pos in new[]

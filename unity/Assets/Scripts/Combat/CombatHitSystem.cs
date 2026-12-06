@@ -93,8 +93,10 @@ namespace ReLynestra.Combat
                 // 刃先の移動線分（前→現フレーム）で高速スイングのすり抜けを防ぐ
                 if (SegmentSegmentDistance(prevTip, tip, e0, e1, out _) > 0.42f) continue;
 
-                // 通常攻撃ダメージは18〜45（チャージで二次曲線）
-                float damage = MinDamage + (MaxDamage - MinDamage) * attackCharge * attackCharge;
+                // 通常攻撃ダメージは18〜45：当たった瞬間の刃先速度で決まる
+                // （成立ギリギリ8m/s＝18、本気の振り18m/s＝45）
+                float speedFactor = Mathf.Clamp01((katana.TipSpeed - SwingTipSpeed) / 10f);
+                float damage = MinDamage + (MaxDamage - MinDamage) * speedFactor;
                 if (Sheath.Instance != null)
                 {
                     if (Sheath.Instance.DamageMultiplier > 1f)
