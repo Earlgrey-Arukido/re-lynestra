@@ -45,7 +45,7 @@ namespace ReLynestra.EditorTools
                 cam.transform.SetParent(rig.transform);
                 cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             }
-            rig.transform.position = new Vector3(0f, 0f, -56f);
+            rig.transform.position = new Vector3(0f, 0f, -16f);
             rig.AddComponent<PlayerStatus>();
             var cc = rig.GetComponent<CharacterController>() ?? rig.AddComponent<CharacterController>();
             cc.radius = 0.3f;
@@ -86,8 +86,12 @@ namespace ReLynestra.EditorTools
             }
 
             LobbyBuilder.Build();
-            TutorialBuilder.Build();
-            KatanaObject.Build(new Vector3(1.2f, 1.1f, -54f));
+            // チュートリアルエリアはプロトタイプ完全流用（Prefab化された実物）
+            var protoPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/PrototypeTutorial.prefab");
+            if (protoPrefab != null)
+                PrefabUtility.InstantiatePrefab(protoPrefab);
+            KatanaObject.Build(new Vector3(0f, 1.32f, -14.3f));
             var combat = new GameObject("CombatHitSystem");
             combat.AddComponent<CombatHitSystem>();
             combat.AddComponent<KatanaSkills>();
@@ -97,19 +101,21 @@ namespace ReLynestra.EditorTools
 
             var hud = new GameObject("Hud");
             hud.AddComponent<Hud>();
-            // チュートリアル用ダミー（動かない・攻撃しない）
-            var dummy = EnemyVisual.Build(new Vector3(0f, 0f, -47f), false);
-            var dummyEnemy = dummy.GetComponentInChildren<EnemyBase>()
-                ?? dummy.GetComponent<EnemyBase>();
-            if (dummyEnemy != null)
-            {
-                dummyEnemy.SetPassive(100000f);
-                dummyEnemy.name = "TrainingDummy";
-            }
-            // プロトタイプ流用TutorialGuideは自前で生成される（Bootstrap）。
-            // 受け口アダプタだけ置く
+            // チュートリアル用ダミー（プロトタイプの的の位置に3体、動かない）
             combat.AddComponent<KatanaController>();
-            if (dummy != null) dummy.AddComponent<TargetDummy>();
+            foreach (var pos in new[]
+                     {
+                         new Vector3(0f, 0f, -3.5f),
+                         new Vector3(-3.2f, 0f, 3f),
+                         new Vector3(3.2f, 0f, 3f),
+                     })
+            {
+                var dummy = EnemyVisual.Build(pos, false);
+                var dummyEnemy = dummy.GetComponentInChildren<EnemyBase>()
+                    ?? dummy.GetComponent<EnemyBase>();
+                if (dummyEnemy != null) dummyEnemy.SetPassive(100000f);
+                dummy.AddComponent<TargetDummy>();
+            }
 
             EditorSceneManager.SaveScene(scene, "Assets/Main.unity");
             Debug.Log("[ReLynestra] Main scene built.");

@@ -225,7 +225,7 @@ public class TutorialGuide : MonoBehaviour
             if (dialogueHideTimer <= 0f && dialogueCanvas != null)
                 dialogueCanvas.enabled = false;
         }
-        dialogueCanvas.transform.position = camT.position + camT.forward * 1.15f + camT.up * -0.3f;
+        dialogueCanvas.transform.position = camT.position + camT.forward * 1.15f + camT.up * -0.13f;
         dialogueCanvas.transform.rotation = camT.rotation;
 
         if (selectPhase < 2)
@@ -278,7 +278,7 @@ public class TutorialGuide : MonoBehaviour
         portal = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         portal.name = "LobbyPortal";
         Destroy(portal.GetComponent<Collider>());
-        portal.transform.position = new Vector3(0f, 1.6f, -33.8f);
+        portal.transform.position = new Vector3(0f, 1.6f, 14f);
         portal.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         portal.transform.localScale = new Vector3(2.2f, 0.08f, 2.2f);
         var mat = new Material(Shader.Find("Sprites/Default"));
